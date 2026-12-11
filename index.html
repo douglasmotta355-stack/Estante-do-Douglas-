@@ -700,6 +700,26 @@ initUI();
 
 render();
 fetch('livros.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{if(Array.isArray(d)){books=d;render()}}).catch(()=>{});
+/* atualização automática: quando o site muda no GitHub, esta página se atualiza sozinha */
+(()=>{
+  const sig=t=>t.length+':'+hash(t);
+  const get=async(u,mode)=>{const r=await fetch(u,{cache:mode});if(!r.ok)throw 0;return r.text()};
+  let base=null,bk=null,busy=false;
+  const check=async()=>{
+    if(busy)return;busy=true;
+    try{
+      if(base===null)base=sig(await get(location.pathname,'force-cache'));
+      const h=sig(await get(location.pathname,'reload'));
+      if(h!==base){if(document.querySelector('dialog[open]'))return;$('#save').textContent='Atualizando para a versão nova…';location.reload();return}
+      const l=await get('livros.json','reload'),k=sig(l);
+      if(bk===null)bk=k;
+      else if(k!==bk){bk=k;if(!cfg.token){const d=JSON.parse(l);if(Array.isArray(d)){books=d;render()}}}
+    }catch(e){}finally{busy=false}
+  };
+  setTimeout(check,3000);setInterval(check,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+})();
+
 /* marcações já feitas (lidos, lendo, autografados): entram uma vez em cada aparelho, depois valem as suas */
 fetch('marcacoes.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
   let v=0;try{v=+localStorage.getItem('estante-marcacoes')||0}catch(e){}
