@@ -12,7 +12,7 @@
    PICTURE: prateleiras de madeira cheias de lombadas em tons suaves e terrosos, com plantinha e etiquetas penduradas
    COLOUR and TYPE: parede verde-acinzentada, madeira nogueira, lombadas foscas; Fraunces + Nunito
    LAYOUT: título pequeno, busca em pílula, contador, abas, depois a estante ocupando a tela */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#e3e8df,#1c2220);--dot:light-dark(#d8dfd3,#222a27);
 --ink:light-dark(#2f3a35,#e6ebe6);--soft:light-dark(#66756d,#a7b4ad);
 --card:light-dark(#f8f9f5,#29312e);--line:light-dark(#cdd5c9,#3b4541);
@@ -122,6 +122,11 @@ select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visibl
 .tools button,.tools select,.tools label.srt{min-height:44px}
 .tools label.srt{display:inline-flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;color:var(--soft)}
 select{font:700 14px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px}
+.mais{margin:10px auto 0;text-align:center}
+.mais summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--soft);font:700 14px Nunito,sans-serif;cursor:pointer;list-style:none}
+.mais summary::-webkit-details-marker{display:none}
+.mais[open] summary{color:var(--ink)}
+.mais .tools{margin-top:10px}
 .meta{max-width:380px;margin:12px auto 0;text-align:center}
 .meta .bar{margin-top:6px}
 .xt{padding:0 26px 4px;display:grid;gap:12px}
@@ -177,9 +182,12 @@ background:radial-gradient(ellipse 75% 60% at 50% -8%,rgb(255 198 120/.42),rgb(2
     <button class="chip" data-f="nao" aria-pressed="false">Não lidos <b id="nN">0</b></button>
   </div>
   <div class="meta"><button class="chip" id="metaB"></button><div class="bar" id="metaBar" role="progressbar" aria-label="Meta de leitura do ano" aria-valuemin="0" aria-valuemax="100" hidden><i id="mb" style="width:0"></i></div></div>
-  <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="cfgB">⚙ Conexão com o GitHub</button></div>
-  <div class="tools"><button id="sugB">🎲 Me sugira um livro</button><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
-  <div class="tools"><button id="csvB">⬇ Lista em CSV</button><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
+  <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
+  <details class="mais"><summary>⋯ Mais opções</summary>
+    <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
+    <div class="tools"><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
+    <div class="tools"><button id="cfgB">⚙ Conexão com o GitHub</button></div>
+  </details>
   <div class="bar" aria-hidden="true"><i id="pb" style="width:0"></i></div>
   <section class="now" id="now" hidden><h3>📖 Lendo agora<small id="nR"></small></h3><div class="case" id="nowc"></div></section>
   <section class="now" id="want" hidden><h3>🔖 Quero ler<small id="nQ"></small></h3><div class="case" id="wantc"></div></section>
