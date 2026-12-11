@@ -254,11 +254,18 @@ dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
   .tab{flex:none;white-space:nowrap}
   .wrap{padding-bottom:100px}
 }
+
+/* ---- compartilhar / visitante ---- */
+.soemp .tabs,.soemp .tools,.soemp .stats,.soemp .meta,.soemp .mais,.soemp .streak,.soemp .now,.soemp .bar,.soemp #pf{display:none!important}
+.soemp #dlg .act button:not(#fc),.soemp #dlg .sc,.soemp #dlg .xt .two,.soemp #dlg .xt .dias,.soemp #dlg .xt .lb,.soemp #dlg .xt label,.soemp #dlg .xt .warn{display:none!important}
+.soemp #dlg .act{display:block}.soemp #dlg #fc{width:100%}
+.soemp .sub{font:italic 400 18px Fraunces,serif}
+.soemp .note{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Estante do <i>Douglas</i></h1>
+  <h1 id="h1">Estante do <i>Douglas</i></h1>
   <p class="sub" id="sub">Todos os livros do Douglas, numa prateleira só</p>
   <div class="search" id="sbox">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -273,7 +280,7 @@ dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
   <div class="meta"><button class="chip" id="metaB"></button><div class="bar" id="metaBar" role="progressbar" aria-label="Meta de leitura do ano" aria-valuemin="0" aria-valuemax="100" hidden><i id="mb" style="width:0"></i></div></div>
   <p class="streak" id="stk" hidden></p>
   <p class="streak wk" id="wk" hidden></p>
-  <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
+  <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button><button id="visB" aria-pressed="false">👁 Modo visitante</button></div>
   <details class="mais"><summary>⋯ Mais opções</summary>
     <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option><option value="manual">Minha ordem (arrastar)</option></select></label><label class="srt">Tema da estante <select id="tema"><option value="">Nogueira (padrão)</option><option value="clara">Madeira clara</option><option value="escura">Madeira escura</option><option value="metal">Metal</option><option value="antiga">Biblioteca antiga</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
     <div class="tools"><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
@@ -328,6 +335,8 @@ const PK='estante-pessoal';
 const emptyP=()=>({metas:{},datas:{},notas:{},anot:{},quero:{},emp:{},prefs:{},em:0,diario:{},cit:{},rel:{},des:[],desejos:[],pode:{},roda:{sem:'',id:'',hist:[]},ordem:[],cidades:{},compl:{}});
 let P=emptyP();try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
 let paisF=null,curCmp=null;
+const QS=new URLSearchParams(location.search),LIVRO_Q=QS.get('livro'),EMP=QS.has('emprestimo');
+let PODE=P.pode||{};
 const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const brd=d=>d?d.split('-').reverse().join('/'):'';
 const ndias=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
@@ -350,11 +359,12 @@ let FL={comodo:'',estado:''};
 const ESTADOS={novo:'Novo',bom:'Bom',gasto:'Gasto',restauro:'Precisa de restauro'};
 const localTxt=b=>{const l=b.local;if(!l)return'';if(typeof l==='string')return l;return[l.comodo,l.estante&&'Estante '+l.estante,l.prateleira&&'Prateleira '+l.prateleira].filter(Boolean).join(' › ')};
 const cidadeOf=b=>b.cidade||(P.cidades||{})[b.id]||'';
-const match=(b,q)=>(!paisF||paisF.includes(b.pais))&&(!FL.comodo||(b.local&&(b.local.comodo||'')===FL.comodo))&&(!FL.estado||b.estado===FL.estado)&&(!q||q.split(/\s+/).every(t=>norm([b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero,cidadeOf(b),b.periodo,b.estado&&ESTADOS[b.estado],visit()?'':localTxt(b)].join(' ')).includes(t)));
+const match=(b,q)=>(!EMP||emprestavel(b))&&(!paisF||paisF.includes(b.pais))&&(!FL.comodo||(b.local&&(b.local.comodo||'')===FL.comodo))&&(!FL.estado||b.estado===FL.estado)&&(!q||q.split(/\s+/).every(t=>norm([b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero,cidadeOf(b),b.periodo,b.estado&&ESTADOS[b.estado],visit()?'':localTxt(b)].join(' ')).includes(t)));
 const pass=b=>filt==='todos'||(filt==='lidos'?read.has(b.id):!read.has(b.id));
 
 function render(){
   const q=norm($('#q').value.trim());
+  if(EMP){view='tudo';filt='todos'}
   $('#sbox').classList.toggle('has',!!q);
   const L=books.filter(b=>read.has(b.id)).length;
   const S=books.filter(isSig).length;$('#nS').textContent=S?S:'';
@@ -365,6 +375,7 @@ function render(){
   $('#now').hidden=!now.length;
   if(now.length){$('#nR').textContent=now.length;$('#nowc').innerHTML=`<div class="shelf"><div class="row">${bookend}${now.map(spine).join('')}${plant}</div></div>`}
   extras();
+  if(EMP){const n=books.filter(emprestavel).length;$('#sub').textContent=n?`${n} ${n===1?'livro disponível':'livros disponíveis'} para empréstimo`:'No momento, nenhum livro está marcado para empréstimo.';$('#nT').textContent=n}
   fillFilters();
   const pf=$('#pf'),fl=[paisF&&'de <b>'+esc(paisF[0])+'</b>',FL.comodo&&!visit()&&'no cômodo <b>'+esc(FL.comodo)+'</b>',FL.estado&&'em estado <b>'+esc(ESTADOS[FL.estado])+'</b>'].filter(Boolean);
   pf.hidden=!fl.length;
@@ -375,6 +386,7 @@ function render(){
     c.innerHTML=`<div class="shelf"><div class="row">${bookend}${g}${plant}</div></div><div class="shelf"><p class="empty">As prateleiras estão esperando seus livros.<br>Envie as fotos das lombadas no chat.</p><div class="row" style="min-height:40px"></div></div>`;
     return;
   }
+  setTimeout(abreDaUrl,0);
   const vis=b=>match(b,q)&&pass(b);
   const sortT=(a,b)=>norm(a.titulo).localeCompare(norm(b.titulo));
   const byAut=(a,b)=>sname(autores(a)[0]).localeCompare(sname(autores(b)[0]))||sortT(a,b);
@@ -424,10 +436,10 @@ function open(id){
   ${b.obs?`<p class="warn" style="margin-top:16px">${esc(b.obs)}</p>`:''}
   <dl>${row('País',b.pais)}${row('Editora',b.editora)}${row('Ano',b.ano)}${row('Páginas',b.paginas)}${row('Gênero',b.genero)}${b.periodo?row('Período tratado',b.periodo):''}${cidadeOf(b)?row('Cidade',cidadeOf(b)):''}${b.estado&&ESTADOS[b.estado]?row('Estado do exemplar',ESTADOS[b.estado]):''}${!visit()&&localTxt(b)?row('Onde está',localTxt(b)):''}${!visit()&&b.valor!=null&&b.valor!==''?row('Valor pago',rs(+b.valor)):''}${!visit()&&b.compra?row('Comprado em',brd(b.compra)):''}${b.isbn?row('ISBN',b.isbn):''}</dl>
   ${fichaExtra(id)}<div class="xt" id="sec">${secHtml(id)}</div>
-  <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button class="q${P.quero[id]?' on':''}" id="tq">${P.quero[id]?'🔖 Quero ler · tirar da lista':'🔖 Quero ler'}</button><button class="emp${P.emp[id]?' on':''}" id="te">${P.emp[id]?'↩ Devolvido · tirar de emprestados':'🤝 Emprestar'}</button><button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
+  <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button class="q${P.quero[id]?' on':''}" id="tq">${P.quero[id]?'🔖 Quero ler · tirar da lista':'🔖 Quero ler'}</button>${visit()?'':`<button class="emp${P.emp[id]?' on':''}" id="te">${P.emp[id]?'↩ Devolvido · tirar de emprestados':'🤝 Emprestar'}</button>`}<button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
   fichaWire(b);
   $('#tq').onclick=()=>{P.quero[id]?delete P.quero[id]:P.quero[id]=true;saveP();render();open(id)};
-  $('#te').onclick=()=>{if(P.emp[id]){delete P.emp[id];saveP();render();open(id)}else{d.close();loanForm(id)}};
+  if($('#te'))$('#te').onclick=()=>{if(P.emp[id]){delete P.emp[id];saveP();render();open(id)}else{d.close();loanForm(id)}};
   $('#tg').onclick=()=>{toggle(id);open(id)};
   $('#ts').onclick=()=>{toggleSig(id);open(id)};
   $('#tl').onclick=()=>{toggleIng(id);open(id)};
@@ -613,7 +625,7 @@ function cfgForm(){
     for(const k of['owner','repo','branch','token'])cfg[k]=fm.elements[k].value.trim();
     if(!cfg.branch)cfg.branch='main';saveCfg();
     const m=$('#cm');m.classList.remove('err');m.textContent='Testando…';
-    try{const{list}=await ghRead();m.textContent=`Conectado! ${list.length} livros no repositório.`}
+    try{const{list}=await ghRead();m.textContent=`Conectado! ${list.length} livros no repositório.`;render()}
     catch(e){m.textContent=e.message;m.classList.add('err')}
   };
   if(!f.open)f.showModal();
@@ -666,12 +678,12 @@ const diasTxt=id=>{
 function fichaExtra(id){
   const x=P.datas[id]||{},nota=P.notas[id]||0,em=P.emp[id];
   let emp='';
-  if(em){const n=ndias(em.data,hoje());emp=`<p class="warn">🤝 Emprestado a <b>${esc(em.nome)}</b> em ${brd(em.data)} · há ${n} ${n===1?'dia':'dias'}${n>30?'<br>⚠ Já passou de 30 dias. Hora de pedir de volta.':''}</p>`}
+  if(em&&!visit()){const n=ndias(em.data,hoje());emp=`<p class="warn">🤝 Emprestado a <b>${esc(em.nome)}</b> em ${brd(em.data)} · há ${n} ${n===1?'dia':'dias'}${n>30?'<br>⚠ Já passou de 30 dias. Hora de pedir de volta.':''}</p>`}
   return `<div class="xt"><div class="cv" id="cv"><div class="ph" role="img" aria-label="Sem capa"></div></div>
   <div class="two"><label>Início da leitura<input type="date" id="di" value="${esc(x.ini||'')}"></label><label>Término da leitura<input type="date" id="df" value="${esc(x.fim||'')}"></label></div>
   <p class="dias" id="dd" aria-live="polite">${diasTxt(id)}</p>
   <div class="lb">Sua nota<div class="stars" role="group" aria-label="Nota de 1 a 5 estrelas">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=nota?'on':''}" aria-pressed="${n<=nota}" aria-label="${n} ${n>1?'estrelas':'estrela'}">★</button>`).join('')}</div></div>
-  <label>Anotações<textarea id="an">${esc(P.anot[id]||'')}</textarea></label>${emp}</div>`;
+  ${visit()?'':`<label>Anotações<textarea id="an">${esc(P.anot[id]||'')}</textarea></label>`}${emp}</div>`;
 }
 function fichaWire(b){
   const id=b.id;
@@ -682,7 +694,7 @@ function fichaWire(b){
     const n=+s.dataset.n,nv=P.notas[id]===n?0:n;nv?P.notas[id]=nv:delete P.notas[id];saveP();
     document.querySelectorAll('.stars button').forEach(t=>{const on=+t.dataset.n<=nv;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
   });
-  $('#an').oninput=e=>{const v=e.target.value;v.trim()?P.anot[id]=v:delete P.anot[id];saveP()};
+  if($('#an'))$('#an').oninput=e=>{const v=e.target.value;v.trim()?P.anot[id]=v:delete P.anot[id];saveP()};
   loadCover(b);secWire(id);
 }
 const CVK='estante-capas';let capas={};try{capas=JSON.parse(localStorage.getItem(CVK)||'{}')}catch(e){}
@@ -736,7 +748,8 @@ function extras(){
   rodaLinha();
   shelfOf('want','wantc','nQ',books.filter(b=>P.quero[b.id]),'');
   const em=books.filter(b=>P.emp[b.id]),late=em.filter(b=>ndias(P.emp[b.id].data,hoje())>30).length;
-  shelfOf('loan','loanc','nE',em,late?` · ⚠ ${late} há mais de 30 dias`:'');
+  pintaVisitante();
+  shelfOf('loan','loanc','nE',visit()?[]:em,late?` · ⚠ ${late} há mais de 30 dias`:'');
 }
 function goalForm(){
   const Y=new Date().getFullYear(),f=$('#frm');
@@ -818,7 +831,7 @@ $('#case').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const
 
 /* ---------- modo visitante (definido cedo; usado em vários pontos) ---------- */
 let VIS=null;try{VIS=localStorage.getItem('estante-visit')}catch(e){}
-const visit=()=>VIS==null?!cfg.token:VIS==='1';
+const visit=()=>EMP||(VIS==null?!cfg.token:VIS==='1');
 
 /* ---------- ISBN: busca (Open Library, depois Google Books) e câmera ---------- */
 const joinAut=l=>{l=(l||[]).filter(Boolean);return l.length<3?l.join(' e '):l.slice(0,-1).join(', ')+' e '+l[l.length-1]};
@@ -1463,6 +1476,99 @@ function sacaLivro(id,d){
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+
+/* ============ COMPARTILHAR: link do livro, cartão, "Pode me emprestar?", modo visitante ============ */
+const livroUrl=id=>location.origin+location.pathname+'?livro='+encodeURIComponent(id);
+async function copiaTexto(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+const emprestavel=b=>!!PODE[b.id]&&!(P.emp&&P.emp[b.id]);
+secFns.push({
+  html:id=>`<section class="sc"><h3>📤 Compartilhar</h3><div class="cx"><button type="button" class="btn" id="cplk">🔗 Copiar o link deste livro</button><button type="button" class="btn" id="cpig">📸 Cartão para Instagram</button>${visit()?'':`<button type="button" class="btn${P.pode[id]?' fill':''}" id="cpem" aria-pressed="${!!P.pode[id]}">${P.pode[id]?'✓ Posso emprestar':'🤝 Posso emprestar'}</button>`}</div><p class="mini" id="cpm" style="text-align:left" aria-live="polite"></p></section>`,
+  wire:id=>{
+    $('#cplk').onclick=async()=>{const ok=await copiaTexto(livroUrl(id));$('#cpm').textContent=ok?'Link copiado! '+livroUrl(id):'Não consegui copiar. O link é: '+livroUrl(id)};
+    $('#cpig').onclick=()=>{$('#dlg').close();cardForm(id)};
+    if($('#cpem'))$('#cpem').onclick=()=>{P.pode[id]?delete P.pode[id]:P.pode[id]=true;PODE=P.pode;saveP();secRefresh(id);$('#cpm').textContent=P.pode[id]?'Este livro aparece na página “Pode me emprestar?”. Para ela funcionar para os outros, conecte o GitHub (⚙) e deixe sincronizar.':''}
+  }
+});
+/* abrir direto pela URL */
+let abriuQ=false;
+function abreDaUrl(){
+  if(abriuQ||!books.length||!LIVRO_Q)return;abriuQ=true;
+  if(books.some(b=>b.id===LIVRO_Q))open(LIVRO_Q);
+}
+
+/* --- cartão para Instagram (1080 × 1350) --- */
+function quebra(c,t,x,y,w,lh,max){
+  const ws=String(t).split(/\s+/);let ln='',n=0,lines=[];
+  for(const p of ws){const tt=ln?ln+' '+p:p;if(c.measureText(tt).width>w&&ln){lines.push(ln);ln=p}else ln=tt}
+  if(ln)lines.push(ln);
+  if(lines.length>max){lines=lines.slice(0,max);lines[max-1]=lines[max-1].replace(/\s*\S*$/,'')+'…'}
+  for(const l of lines){c.fillText(l,x,y);y+=lh}
+  return y;
+}
+async function desenhaCartao(cv,b,quote,img){
+  try{await document.fonts.load('500 60px Fraunces');await document.fonts.load('italic 400 40px Fraunces');await document.fonts.load('700 34px Nunito')}catch(e){}
+  const c=cv.getContext('2d'),W=1080,H=1350,col=bcol(b);
+  c.clearRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9eee5');g.addColorStop(1,'#cdd5c9');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#7d5435';c.fillRect(0,0,W,22);c.fillRect(0,H-150,W,150);c.fillStyle='#c4946a';c.fillRect(0,H-150,W,10);
+  // capa
+  const cw=330,ch=480,cx=(W-cw)/2,cy=90;
+  c.save();c.shadowColor='rgb(0 0 0 / .4)';c.shadowBlur=34;c.shadowOffsetY=16;
+  if(img){c.drawImage(img,cx,cy,cw,ch)}
+  else{c.fillStyle=col;c.fillRect(cx,cy,cw,ch);c.shadowColor='transparent';c.fillStyle='rgb(255 255 255 / .55)';c.fillRect(cx+16,cy+30,cw-32,6);c.fillRect(cx+16,cy+ch-40,cw-32,6);c.fillStyle='#2b322e';c.textAlign='center';c.font='500 34px Fraunces,Georgia,serif';quebra(c,b.titulo,W/2,cy+ch/2-20,cw-60,42,5)}
+  c.restore();
+  c.textAlign='center';c.fillStyle='#2f3a35';c.font='500 62px Fraunces,Georgia,serif';
+  let y=quebra(c,b.titulo,W/2,cy+ch+95,W-160,70,3);
+  c.fillStyle='#4d5b54';c.font='700 36px Nunito,sans-serif';y=quebra(c,b.autor||'',W/2,y+2,W-160,44,2);
+  const n=P.notas[b.id];
+  if(n){c.fillStyle='#b8863b';c.font='52px Nunito,sans-serif';c.fillText('★'.repeat(n)+'☆'.repeat(5-n),W/2,y+60);y+=70}
+  if(quote){c.fillStyle='#2f3a35';c.font='italic 400 40px Fraunces,Georgia,serif';quebra(c,'“'+quote+'”',W/2,y+80,W-190,54,Math.max(2,Math.floor((H-150-(y+80))/54)))}
+  c.fillStyle='#f3ead9';c.font='italic 500 40px Fraunces,Georgia,serif';c.textAlign='center';c.fillText('Estante do Douglas',W/2,H-62);
+}
+function cardForm(id){
+  const b=books.find(x=>x.id===id),f=$('#frm'),qs=(P.cit||{})[id]||[];
+  f.className='wide';
+  f.innerHTML=`<div class="f"><h2>Cartão para Instagram</h2>
+  <label>Citação no cartão<select id="cdq"><option value="">Sem citação</option>${qs.map((q,i)=>`<option value="${i}">${esc(q.t.length>60?q.t.slice(0,59)+'…':q.t)}</option>`).join('')}<option value="x">Escrever outra…</option></select></label>
+  <label id="cdxl" hidden>Texto<textarea id="cdx" maxlength="300"></textarea></label>
+  <canvas class="retc" id="cdc" width="1080" height="1350" role="img" aria-label="Pré-visualização do cartão de ${esc(b.titulo)}"></canvas><p class="msg" id="cdm" aria-live="polite"></p></div>
+  <div class="act"><button class="lido" id="cds">⬇ Salvar imagem</button><button id="cdf">Fechar</button></div>`;
+  const cv=$('#cdc');let img=null;
+  const quote=()=>{const v=$('#cdq').value;return v===''?'':v==='x'?$('#cdx').value.trim():qs[+v].t};
+  const redraw=(com=img)=>desenhaCartao(cv,b,quote(),com);
+  $('#cdq').onchange=()=>{$('#cdxl').hidden=$('#cdq').value!=='x';redraw()};
+  $('#cdx').oninput=()=>redraw();
+  $('#cdf').onclick=()=>f.close();
+  $('#cds').onclick=async()=>{
+    await redraw();
+    const baixa=()=>new Promise(res=>{try{cv.toBlob(bl=>res(bl),'image/png')}catch(e){res(null)}});
+    let bl=await baixa();
+    if(!bl&&img){img=null;$('#cdm').textContent='Não consegui usar a capa na imagem; salvei sem ela.';await redraw(null);bl=await baixa()}
+    if(bl)dl('cartao-'+b.id+'.png',bl);else $('#cdm').textContent='Não consegui gerar a imagem agora.';
+  };
+  redraw(null);
+  if(!f.open)f.showModal();
+  coverUrl(b).then(u=>{if(!u)return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{img=im;if(f.open)redraw()};im.src=u});
+}
+
+/* --- página "Pode me emprestar?" --- */
+if(EMP){
+  document.body.classList.add('soemp');
+  document.title='Pode me emprestar? · Estante do Douglas';
+  fetch('pessoal.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.pode){PODE=Object.assign({},j.pode,P.pode);if(j.emp)for(const k of Object.keys(j.emp))if(!(P.emp&&P.emp[k]))P.emp[k]=j.emp[k]; render()}}).catch(()=>{});
+}
+/* --- modo visitante --- */
+if(EMP){$('#h1').innerHTML='Pode me <i>emprestar?</i>'}
+function pintaVisitante(){
+  const v=visit(),b=$('#visB');
+  b.setAttribute('aria-pressed',v);b.textContent=v?'👁 Modo visitante: ligado':'👁 Modo visitante';
+  document.body.classList.toggle('visit',v);
+}
+$('#visB').onclick=()=>{VIS=visit()?'0':'1';try{localStorage.setItem('estante-visit',VIS)}catch(e){}render()};
 
 /* ---------- CSV, backup, abajur, ordem ---------- */
 function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
