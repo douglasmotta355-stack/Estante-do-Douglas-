@@ -211,6 +211,21 @@ dialog.wide{width:min(560px,94vw)}
 .selo.off .m{background:var(--line);filter:grayscale(1);opacity:.55;box-shadow:none}
 .selo b{display:block;font-size:14px}.selo small{color:var(--soft)}
 .dsf{background:var(--bg);border-radius:14px;padding:12px 16px;margin:10px 0}
+
+/* ---- explorar ---- */
+.gantt{position:relative}.gt-ax{position:relative;height:20px;margin:4px 0;font-size:11px;color:var(--soft)}.gt-ax span{position:absolute;transform:translateX(-50%)}
+.gt{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink);min-height:44px;font:inherit}
+.gt .gl{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt .gl small{color:var(--soft)}
+.gtr{display:block;position:relative;height:12px;border-radius:9px;background:var(--line);margin-top:4px}.gtr i{position:absolute;top:0;bottom:0;border-radius:9px;background:var(--acc)}
+.gt:hover .gtr i,.gt:focus-visible .gtr i{background:var(--wood2)}
+.mapa .ba{fill:color-mix(in srgb,var(--leaf) 30%,var(--card));stroke:var(--leaf);stroke-width:2}
+.mapa .cid circle{fill:var(--acc);fill-opacity:.8;stroke:var(--card);stroke-width:2}.mapa .cid{cursor:pointer}
+.mapa .cid text{font:700 17px Nunito,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.mapa .cid.sel circle,.mapa .cid:focus-visible circle{fill:var(--wood2);outline:none}
+.mapa .cid:focus-visible{outline:none}.mapa .cid0{fill:var(--soft);fill-opacity:.5}
+.cx{display:flex;flex-wrap:wrap;gap:6px}.cx .chip{font-size:13px;padding:4px 12px;min-height:44px}
+.streak.wk .lk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--acc);font:700 16px Nunito,sans-serif;cursor:pointer;text-decoration:underline}
+.mapa svg{max-width:560px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -229,11 +244,13 @@ dialog.wide{width:min(560px,94vw)}
   </div>
   <div class="meta"><button class="chip" id="metaB"></button><div class="bar" id="metaBar" role="progressbar" aria-label="Meta de leitura do ano" aria-valuemin="0" aria-valuemax="100" hidden><i id="mb" style="width:0"></i></div></div>
   <p class="streak" id="stk" hidden></p>
+  <p class="streak wk" id="wk" hidden></p>
   <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
   <details class="mais"><summary>⋯ Mais opções</summary>
     <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
     <div class="tools"><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
     <div class="tools"><label class="srt" id="fcmL">Cômodo <select id="fcm"><option value="">Todos</option></select></label><label class="srt">Estado do exemplar <select id="fest"><option value="">Todos</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="gasto">Gasto</option><option value="restauro">Precisa de restauro</option></select></label></div>
+    <div class="tools"><button id="rodaB">🎡 Roda de leitura</button></div>
     <div class="tools"><button id="cmpB">🔎 Completar dados faltantes</button><button id="dupB">👯 Livros duplicados</button></div>
     <div class="tools"><button id="cfgB">⚙ Conexão com o GitHub</button></div>
   </details>
@@ -253,6 +270,8 @@ dialog.wide{width:min(560px,94vw)}
     <button class="tab" role="tab" data-v="tl" aria-selected="false">🗓 Leituras</button>
     <button class="tab" role="tab" data-v="ret" aria-selected="false">🎉 Retrospectiva</button>
     <button class="tab" role="tab" data-v="conq" aria-selected="false">🏅 Conquistas</button>
+    <button class="tab" role="tab" data-v="hist" aria-selected="false">🕰 Histórica</button>
+    <button class="tab" role="tab" data-v="bahia" aria-selected="false">🗺 Bahia</button>
     <button class="tab" role="tab" data-v="desejos" aria-selected="false">🛒 Desejos</button>
   </div>
   <p class="intro" id="pf" hidden></p>
@@ -685,6 +704,7 @@ function extras(){
   const bar=$('#metaBar');bar.hidden=!m;
   if(m){const p=Math.min(100,Math.round(n/m*100));$('#mb').style.width=p+'%';bar.setAttribute('aria-valuenow',p)}
   const sk=streak(),stk=$('#stk');stk.hidden=visit()||!sk.atual;if(sk.atual)stk.textContent=`🔥 ${sk.atual} ${sk.atual===1?'dia':'dias'} lendo`+(sk.melhor>sk.atual?` · recorde: ${sk.melhor}`:'');
+  rodaLinha();
   shelfOf('want','wantc','nQ',books.filter(b=>P.quero[b.id]),'');
   const em=books.filter(b=>P.emp[b.id]),late=em.filter(b=>ndias(P.emp[b.id].data,hoje())>30).length;
   shelfOf('loan','loanc','nE',em,late?` · ⚠ ${late} há mais de 30 dias`:'');
@@ -723,7 +743,6 @@ $('#sugB').onclick=sugForm;
 
 /* ---------- estatísticas e mapa ---------- */
 const ISO={'Brasil':'br','Estados Unidos':'us','Reino Unido':'gb','Irlanda do Norte':'gb','França':'fr','Alemanha':'de','Itália':'it','Áustria':'at','Portugal':'pt','Espanha':'es','Rússia':'ru','Canadá':'ca','Chile':'cl','Argentina':'ar','Peru':'pe','Noruega':'no','Japão':'jp','Grécia':'gr','Angola':'ao','Bélgica':'be','Polônia':'pl','Israel':'il','República Tcheca':'cz','Tchecoslováquia':'cz','Coreia do Sul':'kr','Irlanda':'ie','Índia':'in','Austrália':'au','México':'mx','Suécia':'se','Colômbia':'co','Moçambique':'mz','Hungria':'hu','Dinamarca':'dk','Nigéria':'ng','Turquia':'tr','Suíça':'ch','China':'cn','Ruanda':'rw','Belarus':'by','Bulgária':'bg','Argélia':'dz','Uruguai':'uy','Romênia':'ro','Paquistão':'pk','África do Sul':'za','Egito':'eg','Holanda':'nl','Países Baixos':'nl','Malta':'mt','Martinica':'mq','Líbano':'lb','Bolívia':'bo','Cuba':'cu','Jamaica':'jm','Tanzânia':'tz','Gana':'gh','Quênia':'ke','República do Congo':'cg','Zâmbia':'zm','Cabo Verde':'cv','Mesopotâmia':'iq','Camarões':'cm','Irã':'ir','Venezuela':'ve'};
-const BA={};
 const PAGES={};
 const NOME={},PN={};for(const[n,i]of Object.entries(ISO)){NOME[i]??=n;(PN[i]??=[]).push(n)}
 function statsHtml(){
@@ -1211,6 +1230,128 @@ ACT.comprei=a=>{
   editForm(null,{titulo:w.titulo,autor:w.autor,valor:w.preco,compra:hoje(),obs:w.obs},()=>{P.desejos=P.desejos.filter(x=>x.id!==w.id);saveP();render()});
 };
 
+
+/* ============ EXPLORAR: linha do tempo histórica, mapa da Bahia, conexões, roda de leitura ============ */
+/* --- linha do tempo histórica --- */
+const periodoDe=p=>{const m=/(-?\d{1,4})\s*(?:[–—-]|a|até)\s*(\d{1,4})/.exec(String(p||''));if(m)return[+m[1],+m[2]];const n=/^\s*(\d{3,4})\s*$/.exec(String(p||''));return n?[+n[1],+n[1]]:null};
+PAGES.hist={html:()=>{
+  const per=books.map(b=>({b,p:periodoDe(b.periodo)})).filter(x=>x.p&&x.p[0]<=x.p[1]).sort((a,c)=>a.p[0]-c.p[0]||a.p[1]-c.p[1]);
+  let a='';
+  if(per.length){
+    const lo=Math.min(...per.map(x=>x.p[0])),hi=Math.max(...per.map(x=>x.p[1])),sp=Math.max(1,hi-lo),pass=sp>400?100:sp>150?50:sp>60?10:5;
+    const ticks=[];for(let y=Math.ceil(lo/pass)*pass;y<=hi;y+=pass)ticks.push(y);
+    a=`<div class="gt-ax" aria-hidden="true">${ticks.map(y=>`<span style="left:${(y-lo)/sp*100}%">${y}</span>`).join('')}</div>`+per.map(x=>`<button class="gt" data-act="abrir" data-id="${esc(x.b.id)}" aria-label="${esc(x.b.titulo)}, ${x.p[0]} a ${x.p[1]}"><span class="gl">${esc(x.b.titulo)} <small>${x.p[0]}${x.p[1]!==x.p[0]?'–'+x.p[1]:''}</small></span><span class="gtr"><i style="left:${(x.p[0]-lo)/sp*100}%;width:${Math.max(1.2,(x.p[1]-x.p[0])/sp*100)}%"></i></span></button>`).join('');
+  }else a='<p class="none">Nenhum livro tem “período tratado”. Preencha esse campo ao editar um livro (por exemplo, 1822–1889).</p>';
+  const dec={};
+  for(const b of books){const y=+b.ano;if(!y||y<1000||y>2100)continue;const k=y<1800?'Antes de 1800':Math.floor(y/10)*10+'';(dec[k]??=[]).push(b)}
+  const ks=Object.keys(dec).sort((x,y)=>(x[0]==='A'?0:+x)-(y[0]==='A'?0:+y));
+  const cmp=(x,y)=>(+x.ano)-(+y.ano)||norm(x.titulo).localeCompare(norm(y.titulo));
+  const pub=ks.length?ks.map(k=>`<div class="shelf lab"><div class="tag">${k[0]==='A'?k:k+'s'}<small>${dec[k].length}</small></div><div class="row">${dec[k].sort(cmp).map(spine).join('')}</div></div>`).join(''):'<p class="none">Nenhum livro tem o ano de publicação preenchido.</p>';
+  return panel('Período tratado',`<p class="mini" style="text-align:left">Livros pelo período da história de que tratam. Toque numa barra para abrir a ficha.</p><div class="gantt">${a}</div>`)
+   +`<div class="case" style="margin-top:14px;padding:10px"><p class="intro" style="margin-top:8px">Livros por ano de publicação, por década</p>${pub}</div>`}};
+
+/* --- mapa da Bahia --- */
+const BAORD=[[-46.4,-12.3],[-46,-11.2],[-45,-10.7],[-44.4,-10],[-43.5,-9.4],[-42.6,-9.1],[-41.5,-9.4],[-40.7,-8.9],[-39.8,-8.5],[-38.9,-8.9],[-38.2,-9.3],[-37.9,-9.9],[-37.4,-11],[-37.6,-12.1],[-38.2,-12.6],[-38.5,-13.1],[-38.95,-13.8],[-39,-15],[-39.1,-16],[-39,-17],[-39.2,-17.9],[-39.7,-18.3],[-40.6,-18],[-41,-17.2],[-41.4,-16.2],[-42.2,-15.6],[-43,-15.2],[-43,-14],[-44,-14.1],[-44.6,-13.8],[-45,-13.4],[-45.9,-13.2]];
+const BA={'Salvador':[-12.97,-38.5],'Candeias':[-12.67,-38.55],'Cachoeira':[-12.6,-38.96],'São Félix':[-12.61,-38.97],'Santo Amaro':[-12.55,-38.71],'Feira de Santana':[-12.27,-38.97],'Camaçari':[-12.7,-38.32],'Lauro de Freitas':[-12.9,-38.32],'Itaparica':[-12.89,-38.68],'Maragogipe':[-12.78,-38.92],'Nazaré':[-13.02,-39.01],'Valença':[-13.37,-39.07],'Alagoinhas':[-12.14,-38.42],'Ilhéus':[-14.79,-39.05],'Itabuna':[-14.79,-39.28],'Porto Seguro':[-16.45,-39.06],'Santa Cruz Cabrália':[-16.28,-39.02],'Trancoso':[-16.59,-39.1],'Teixeira de Freitas':[-17.54,-39.74],'Vitória da Conquista':[-14.86,-40.84],'Jequié':[-13.86,-40.08],'Lençóis':[-12.56,-41.39],'Mucugê':[-13,-41.37],'Rio de Contas':[-13.58,-41.81],'Caetité':[-14.07,-42.48],'Irecê':[-11.3,-41.85],'Juazeiro':[-9.42,-40.5],'Senhor do Bonfim':[-10.46,-40.19],'Paulo Afonso':[-9.4,-38.22],'Canudos':[-9.9,-39.15],'Barreiras':[-12.15,-44.99],'Cruz das Almas':[-12.67,-39.1],'Conceição do Almeida':[-12.78,-39.17],'Jacobina':[-11.18,-40.51],'Ruy Barbosa':[-12.28,-40.49]};
+const baXY=([la,lo])=>[(lo+46.8)*60,(-8.3-la)*60];
+let baSel='';
+const cidadeNoTitulo=b=>{const t=' '+norm(b.titulo).replace(/[^a-z0-9]+/g,' ')+' ';let ach=null;for(const c of Object.keys(BA)){const k=' '+norm(c)+' ';if(t.includes(k)&&(!ach||c.length>ach.length))ach=c}return ach};
+const baSugest=()=>books.filter(b=>b.titulo&&!cidadeOf(b)&&!(P.compl||{})['c'+b.id]).map(b=>[b,cidadeNoTitulo(b)]).filter(x=>x[1]);
+PAGES.bahia={html:()=>{
+  const cnt={};for(const b of books){const c=cidadeOf(b);if(c)(cnt[c]??=[]).push(b)}
+  const W=588,H=612;
+  const pol=BAORD.map(p=>baXY([p[1],p[0]]).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const dots=Object.entries(BA).map(([c,ll])=>{const[x,y]=baXY(ll),n=(cnt[c]||[]).length;
+    return n?`<g class="cid has${baSel===c?' sel':''}" data-act="cidade" data-c="${esc(c)}" tabindex="0" role="button" aria-label="${esc(c)}: ${n} ${n===1?'livro':'livros'}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(7+3*Math.sqrt(n)).toFixed(1)}"/><text x="${(x+12).toFixed(1)}" y="${(y+5).toFixed(1)}">${esc(c)} (${n})</text></g>`
+      :`<circle class="cid0" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"><title>${esc(c)}</title></circle>`}).join('');
+  const outras=Object.keys(cnt).filter(c=>!BA[c]);
+  const sug=baSugest();
+  const lista=baSel&&cnt[baSel]?`<h4 style="font:500 20px Fraunces,serif;margin:14px 0 4px">Livros de ${esc(baSel)}</h4><div class="case" style="padding:8px"><div class="shelf"><div class="row">${cnt[baSel].map(spine).join('')}</div></div></div>`:'';
+  return panel('Mapa da Bahia',`<p class="mini" style="text-align:left">Mapa esquemático. Toque numa cidade colorida para ver os livros ligados a ela. A cidade de cada livro é um campo opcional da ficha (Editar).</p>
+  <div class="mapa"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Mapa esquemático da Bahia com as cidades dos livros"><polygon class="ba" points="${pol}"/>${dots}</svg></div>
+  ${outras.length?`<p class="mini" style="text-align:left">Outras cidades: ${outras.map(c=>`<button class="chip" data-act="cidade" data-c="${esc(c)}">${esc(c)} <b>${cnt[c].length}</b></button>`).join(' ')}</p>`:''}
+  ${lista}
+  ${sug.length?`<h4 style="font:500 20px Fraunces,serif;margin:18px 0 4px">Sugestões pelo título</h4><p class="mini" style="text-align:left">Estes livros citam uma cidade no título. Confirme para ligá-los ao mapa.${cfg.token?'':' Sem a conexão com o GitHub, a escolha fica só neste aparelho.'}</p>
+  <p><button class="btn fill" data-act="cidtodas">Confirmar todas (${sug.length})</button></p>
+  ${sug.slice(0,40).map(([b,c])=>`<div class="dsf"><b>${esc(b.titulo)}</b><br>Cidade sugerida: <b>${esc(c)}</b><p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn fill" data-act="cidok" data-id="${esc(b.id)}" data-c="${esc(c)}">Confirmar</button><button class="btn" data-act="cidno" data-id="${esc(b.id)}">Ignorar</button></p></div>`).join('')}${sug.length>40?`<p class="mini">Mostrando as 40 primeiras sugestões.</p>`:''}`:''}`)}};
+ACT.cidade=a=>{baSel=baSel===a.dataset.c?'':a.dataset.c;render()};
+async function cidGrava(map){
+  if(cfg.token&&cfg.owner&&cfg.repo){
+    try{books=await ghWrite(l=>{for(const[id,c]of Object.entries(map)){const x=l.find(y=>y.id===id);if(x)x.cidade=c}return l},'Liga '+Object.keys(map).length+' livros a cidades');return true}
+    catch(e){alert(e.message+' A escolha ficou só neste aparelho.')}
+  }
+  for(const[id,c]of Object.entries(map))P.cidades[id]=c;saveP();return false;
+}
+ACT.cidok=async a=>{await cidGrava({[a.dataset.id]:a.dataset.c});render()};
+ACT.cidno=a=>{P.compl['c'+a.dataset.id]=1;saveP();render()};
+ACT.cidtodas=async()=>{const m={};for(const[b,c]of baSugest())m[b.id]=c;await cidGrava(m);render()};
+$('#case').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.cid')){e.preventDefault();ACT.cidade(e.target)}});
+
+/* --- conexões na ficha --- */
+const STOP=new Set('para como mais sobre entre sobre dele dela seus suas pelos pelas esta este isso essa esse aquele aquela quando onde porque outro outra ainda tambem depois antes contra desde sempre nunca todo toda todos todas vol volume livro livros'.split(' '));
+let wIdx=null,wIdxFor=null;
+const palavras=b=>[...new Set(norm(b.titulo).split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!STOP.has(w)))];
+function wordIndex(){
+  if(wIdxFor===books)return wIdx;
+  wIdx={};for(const b of books)for(const w of palavras(b))(wIdx[w]??=[]).push(b);wIdxFor=books;return wIdx;
+}
+function conexoes(id){
+  const b=books.find(x=>x.id===id),out=[];
+  const srt=(x,y)=>norm(x.titulo).localeCompare(norm(y.titulo));
+  const au=new Set(autores(b).filter(a=>a!=='Não identificado'&&a!=='Vários autores').map(norm));
+  if(au.size){const l=books.filter(x=>x.id!==id&&autores(x).some(a=>au.has(norm(a)))).sort(srt);if(l.length)out.push(['Mesma autoria',l])}
+  if(b.genero){const l=books.filter(x=>x.id!==id&&x.genero===b.genero).sort(srt);if(l.length)out.push(['Mesmo gênero: '+b.genero,l])}
+  if(b.editora){const l=books.filter(x=>x.id!==id&&x.editora===b.editora).sort(srt);if(l.length)out.push(['Mesma editora: '+b.editora,l])}
+  const ix=wordIndex(),pt={};
+  for(const w of palavras(b)){const l=ix[w]||[];if(l.length>1&&l.length<=40)for(const x of l)if(x.id!==id)(pt[x.id]??={b:x,w:[]}).w.push(w)}
+  const tm=Object.values(pt).sort((x,y)=>y.w.length-x.w.length||srt(x.b,y.b));
+  if(tm.length)out.push(['Mesmo tema (palavras do título)',tm.map(x=>x.b),tm.map(x=>x.w[0])]);
+  return out;
+}
+secFns.push({
+  html:id=>{
+    const g=conexoes(id);if(!g.length)return'';
+    return `<section class="sc" id="cxs"><h3>🔗 Conexões</h3>${g.map(([t,l,w])=>`<p class="mini" style="text-align:left;margin:8px 0 4px"><b>${esc(t)}</b>${l.length>6?` · ${l.length} livros`:''}</p><div class="cx">${l.slice(0,6).map((x,i)=>`<button type="button" class="chip" data-cx="${esc(x.id)}" title="${esc(x.titulo)}${x.autor?' · '+esc(x.autor):''}">${esc(x.titulo.length>34?x.titulo.slice(0,33)+'…':x.titulo)}${w?` <small>(${esc(w[i])})</small>`:''}</button>`).join('')}</div>`).join('')}</section>`;
+  },
+  wire:()=>{document.querySelectorAll('#cxs [data-cx]').forEach(x=>x.onclick=()=>open(x.dataset.cx))}
+});
+
+/* --- roda de leitura (sorteio semanal) --- */
+function semana(d=new Date()){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dn=t.getUTCDay()||7;
+  t.setUTCDate(t.getUTCDate()+4-dn);const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);
+  return y+'-S'+String(w).padStart(2,'0');
+}
+const semTxt=s=>'semana '+(+s.slice(-2))+' de '+s.slice(0,4);
+function rodaSorteia(){
+  const R=P.roda=Object.assign({sem:'',id:'',hist:[]},P.roda),usados=new Set(R.hist.map(h=>h.id));
+  let l=books.filter(b=>b.titulo&&!read.has(b.id)&&!reading.has(b.id)&&!usados.has(b.id));
+  if(!l.length)l=books.filter(b=>b.titulo&&!read.has(b.id)&&!reading.has(b.id));
+  if(!l.length)return null;
+  const b=l[Math.floor(Math.random()*l.length)],s=semana();
+  R.hist=R.hist.filter(h=>h.sem!==s);R.hist.push({sem:s,id:b.id});R.sem=s;R.id=b.id;saveP();return b;
+}
+function rodaForm(){
+  const f=$('#frm'),R=P.roda||{sem:'',id:'',hist:[]},s=semana(),atual=R.sem===s?books.find(b=>b.id===R.id):null;
+  const hist=[...(R.hist||[])].reverse().slice(0,12).map(h=>({h,b:books.find(x=>x.id===h.id)})).filter(x=>x.b);
+  f.innerHTML=`<div class="f"><h2>🎡 Roda de leitura</h2><p style="margin:0;color:var(--soft);font-size:14px">Um livro sorteado por semana, entre os que ainda não foram lidos.</p>
+  <div class="dsf" aria-live="polite">${atual?`<small>Livro da ${semTxt(s)}</small><br><b style="font:500 22px Fraunces,serif">${esc(atual.titulo)}</b><br>${esc(atual.autor||'')}<p style="margin:8px 0 0"><button class="btn fill" id="rdo">Abrir a ficha</button></p>`:`<p style="margin:0">Ainda não girou a roda na ${semTxt(s)}.</p>`}</div>
+  <p style="margin:0"><button class="btn${atual?'':' fill'}" id="rdg" style="min-height:48px;border-radius:999px;border:1.5px solid var(--acc);background:${atual?'none':'var(--acc)'};color:${atual?'var(--acc)':'#fff'};font:700 15px Nunito,sans-serif;padding:0 20px;cursor:pointer">${atual?'Girar de novo':'🎡 Girar a roda'}</button></p>
+  ${hist.length?`<h3 style="font:500 18px Fraunces,serif;margin:8px 0 0">Histórico</h3><ul class="lst" style="list-style:none;padding:0;margin:0;display:grid;gap:6px">${hist.map(x=>`<li style="background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px"><small style="color:var(--soft)">${semTxt(x.h.sem)}</small><br><button data-o="${esc(x.b.id)}" style="background:none;border:0;padding:0;min-height:36px;color:var(--acc);font:700 14px Nunito,sans-serif;cursor:pointer;text-align:left">${esc(x.b.titulo)}</button></li>`).join('')}</ul>`:''}
+  </div><div class="act"><button id="rdx">Fechar</button></div>`;
+  $('#rdx').onclick=()=>f.close();
+  $('#rdg').onclick=()=>{if(atual&&!confirm('Girar de novo troca o livro desta semana. Continuar?'))return;if(!rodaSorteia()){alert('Não há livros não lidos para sortear.');return}rodaForm();rodaLinha()};
+  if(atual)$('#rdo').onclick=()=>{f.close();open(atual.id)};
+  f.onclick=e=>{const o=e.target.closest('[data-o]');if(o){f.close();open(o.dataset.o)}else if(e.target.id==='frm')f.close()};
+  if(!f.open)f.showModal();
+}
+function rodaLinha(){
+  const R=P.roda||{},e=$('#wk'),b=R.sem===semana()?books.find(x=>x.id===R.id):null;
+  e.hidden=!b;if(b)e.innerHTML=`🎡 Livro da semana: <button class="lk" id="wkb">${esc(b.titulo)}</button>`;
+  if(b)$('#wkb').onclick=()=>open(b.id);
+}
+$('#rodaB').onclick=rodaForm;
+
 /* ---------- CSV, backup, abajur, ordem ---------- */
 function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function exportCsv(){
@@ -1254,7 +1395,7 @@ $('#abjB').onclick=()=>{P.prefs.abajur=!P.prefs.abajur;abajur(P.prefs.abajur);sa
 $('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render()};
 initUI();
 
-render();
+rodaLinha();render();
 fetch('livros.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{if(Array.isArray(d)){books=d;render()}}).catch(()=>{});
 /* atualização automática: quando o site muda no GitHub, esta página se atualiza sozinha */
 (()=>{
