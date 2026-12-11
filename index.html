@@ -178,6 +178,39 @@ details.mais2 summary{min-height:44px;display:flex;align-items:center;cursor:poi
 .dup{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;background:var(--bg);font-size:14px}
 .dup button{min-height:44px;margin:6px 8px 0 0;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Nunito,sans-serif;padding:0 14px;cursor:pointer}
 dialog.wide{width:min(560px,94vw)}
+
+/* ---- leitura ---- */
+.streak{text-align:center;font:600 16px Nunito,sans-serif;margin:10px 0 0;color:#9a5b17}
+.sc{border-top:1px solid var(--line);padding-top:12px}
+.sc h3{font:500 18px Fraunces,serif;margin:0 0 8px}
+.sc .lst{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.sc .lst li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.sc .lst .x{flex:none;min-width:44px;min-height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--soft);font-size:20px;cursor:pointer}
+.sc blockquote{margin:0;font:italic 400 16px/1.4 Fraunces,serif}
+.sc .row2{display:flex;gap:8px;align-items:end}.sc .row2>label{flex:1}
+.sc .btn,.pg .btn{min-height:44px;border-radius:999px;border:1.5px solid var(--acc);background:none;color:var(--acc);font:700 14px Nunito,sans-serif;padding:0 16px;cursor:pointer}
+.sc .btn.fill,.pg .btn.fill{background:var(--acc);color:#fff}
+.est{margin:8px 0 0;font-weight:700;color:var(--acc)}
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.chart .ax{stroke:var(--line);stroke-width:1}.chart .ln{fill:none;stroke:var(--acc);stroke-width:2.5}.chart .pt{fill:var(--acc)}.chart text{fill:var(--soft);font:11px Nunito,sans-serif}
+.pg{padding:4px 0 24px}
+.pg .big{padding-bottom:8px}
+.qi{background:var(--bg);border-radius:14px;padding:12px 16px;margin:10px 0}
+.qi blockquote{margin:0 0 6px;font:italic 400 17px/1.45 Fraunces,serif}
+.qi button.src{background:none;border:0;padding:0;min-height:44px;color:var(--acc);font:700 14px Nunito,sans-serif;cursor:pointer;text-align:left}
+.pg input[type=search],.pg select,.pg input[type=number]{width:100%;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Nunito,sans-serif;padding:0 16px;margin:4px 0 8px}
+.tli{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:0;border-radius:14px;padding:8px 12px;margin:8px 0;cursor:pointer;color:var(--ink);font:inherit;min-height:72px}
+.tli .cap{width:56px;height:80px;border-radius:5px;background:var(--wood3);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+.tli .cap img{width:100%;height:100%;object-fit:cover}
+.tli b{display:block;font:500 17px/1.2 Fraunces,serif}.tli small{color:var(--soft)}
+.tl h4{font:500 22px Fraunces,serif;margin:14px 0 0}
+.retc{width:100%;height:auto;border-radius:14px;box-shadow:0 8px 24px -10px rgb(0 0 0/.4);display:block;margin:10px 0}
+.selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:6px 0}
+.selo{position:relative;text-align:center;padding:12px 8px;border-radius:16px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.selo .m{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:30px;background:radial-gradient(circle at 30% 30%,#f3d98b,#b8863b);box-shadow:0 3px 8px -3px rgb(90 60 10/.6),inset 0 0 0 3px rgb(255 255 255/.4)}
+.selo.off .m{background:var(--line);filter:grayscale(1);opacity:.55;box-shadow:none}
+.selo b{display:block;font-size:14px}.selo small{color:var(--soft)}
+.dsf{background:var(--bg);border-radius:14px;padding:12px 16px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -195,6 +228,7 @@ dialog.wide{width:min(560px,94vw)}
     <button class="chip" data-f="nao" aria-pressed="false">Não lidos <b id="nN">0</b></button>
   </div>
   <div class="meta"><button class="chip" id="metaB"></button><div class="bar" id="metaBar" role="progressbar" aria-label="Meta de leitura do ano" aria-valuemin="0" aria-valuemax="100" hidden><i id="mb" style="width:0"></i></div></div>
+  <p class="streak" id="stk" hidden></p>
   <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
   <details class="mais"><summary>⋯ Mais opções</summary>
     <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
@@ -214,6 +248,10 @@ dialog.wide{width:min(560px,94vw)}
     <button class="tab" role="tab" data-v="genero" aria-selected="false">Gênero</button>
     <button class="tab" role="tab" data-v="sig" aria-selected="false">✍ Autografados<span class="n" id="nS"></span></button>
     <button class="tab" role="tab" data-v="stats" aria-selected="false">📊 Estatísticas</button>
+    <button class="tab" role="tab" data-v="cit" aria-selected="false">❝ Citações</button>
+    <button class="tab" role="tab" data-v="tl" aria-selected="false">🗓 Leituras</button>
+    <button class="tab" role="tab" data-v="ret" aria-selected="false">🎉 Retrospectiva</button>
+    <button class="tab" role="tab" data-v="conq" aria-selected="false">🏅 Conquistas</button>
   </div>
   <p class="intro" id="pf" hidden></p>
   <div class="case" id="case"></div>
@@ -292,6 +330,7 @@ function render(){
   const o=P.prefs.ordem||'autor';
   const cmp=o==='titulo'?sortT:o==='ano'?(a,b)=>((+a.ano||9999)-(+b.ano||9999))||byAut(a,b):o==='cor'?(a,b)=>hue(bcol(a))-hue(bcol(b))||byAut(a,b):byAut;
   let html='';
+  if(PAGES[view]){c.innerHTML=PAGES[view].html();if(PAGES[view].wire)PAGES[view].wire(c);return}
   if(view==='stats'){c.innerHTML=statsHtml();mapa();return}
   if(view==='sig'){
     const shown=books.filter(b=>isSig(b)&&vis(b)).sort(cmp);
@@ -332,7 +371,7 @@ function open(id){
   d.innerHTML=`<div class="fh" style="background:${esc(col)}"><h2>${esc(b.titulo||'Lombada não identificada')}</h2><p>${esc(b.autor||'Autoria a confirmar')}</p></div>
   ${b.obs?`<p class="warn" style="margin-top:16px">${esc(b.obs)}</p>`:''}
   <dl>${row('País',b.pais)}${row('Editora',b.editora)}${row('Ano',b.ano)}${row('Páginas',b.paginas)}${row('Gênero',b.genero)}</dl>
-  ${fichaExtra(id)}
+  ${fichaExtra(id)}<div class="xt" id="sec">${secHtml(id)}</div>
   <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button class="q${P.quero[id]?' on':''}" id="tq">${P.quero[id]?'🔖 Quero ler · tirar da lista':'🔖 Quero ler'}</button><button class="emp${P.emp[id]?' on':''}" id="te">${P.emp[id]?'↩ Devolvido · tirar de emprestados':'🤝 Emprestar'}</button><button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
   fichaWire(b);
   $('#tq').onclick=()=>{P.quero[id]?delete P.quero[id]:P.quero[id]=true;saveP();render();open(id)};
@@ -592,23 +631,32 @@ function fichaWire(b){
     document.querySelectorAll('.stars button').forEach(t=>{const on=+t.dataset.n<=nv;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
   });
   $('#an').oninput=e=>{const v=e.target.value;v.trim()?P.anot[id]=v:delete P.anot[id];saveP()};
-  loadCover(b);
+  loadCover(b);secWire(id);
 }
 const CVK='estante-capas';let capas={};try{capas=JSON.parse(localStorage.getItem(CVK)||'{}')}catch(e){}
+const coverQ={};let covChain=Promise.resolve();
+function coverUrl(b){
+  if(!b.titulo)return Promise.resolve('');
+  const key=b.id+'|'+b.titulo+'|'+(b.autor||'');
+  if(key in capas)return Promise.resolve(capas[key]);
+  return coverQ[key]??=(covChain=covChain.then(async()=>{
+    if(key in capas)return capas[key];
+    try{
+      const a=autores(b)[0];
+      const r=await fetch('https://openlibrary.org/search.json?limit=1&fields=cover_i&title='+encodeURIComponent(b.titulo)+(b.autor?'&author='+encodeURIComponent(a):''));
+      if(!r.ok)return'';
+      const d=await r.json(),ci=d.docs&&d.docs[0]&&d.docs[0].cover_i;
+      const u=ci?`https://covers.openlibrary.org/b/id/${ci}-M.jpg`:'';
+      capas[key]=u;try{localStorage.setItem(CVK,JSON.stringify(capas))}catch(e){}
+      return u;
+    }catch(e){return''}
+  }));
+}
 async function loadCover(b){
   const box=$('#cv');if(!box||!b.titulo)return;
-  const key=b.id+'|'+b.titulo+'|'+(b.autor||'');
-  const show=u=>{if(!u||$('#cv')!==box)return;const im=new Image();im.alt='Capa de '+b.titulo;im.onload=()=>{if($('#cv')===box)box.replaceChildren(im)};im.src=u};
-  if(key in capas){show(capas[key]);return}
-  try{
-    const a=autores(b)[0];
-    const r=await fetch('https://openlibrary.org/search.json?limit=1&fields=cover_i&title='+encodeURIComponent(b.titulo)+(b.autor?'&author='+encodeURIComponent(a):''));
-    if(!r.ok)return;
-    const d=await r.json(),ci=d.docs&&d.docs[0]&&d.docs[0].cover_i;
-    const u=ci?`https://covers.openlibrary.org/b/id/${ci}-M.jpg`:'';
-    capas[key]=u;try{localStorage.setItem(CVK,JSON.stringify(capas))}catch(e){}
-    show(u);
-  }catch(e){}
+  const u=await coverUrl(b);
+  if(!u||$('#cv')!==box)return;
+  const im=new Image();im.alt='Capa de '+b.titulo;im.onload=()=>{if($('#cv')===box)box.replaceChildren(im)};im.src=u;
 }
 function loanForm(id){
   const b=books.find(x=>x.id===id),f=$('#frm');
@@ -632,6 +680,7 @@ function extras(){
   mb.setAttribute('aria-label',m?`Meta de leitura: ${n} de ${m} livros em ${Y}. Toque para alterar.`:`Definir meta de leitura de ${Y}`);
   const bar=$('#metaBar');bar.hidden=!m;
   if(m){const p=Math.min(100,Math.round(n/m*100));$('#mb').style.width=p+'%';bar.setAttribute('aria-valuenow',p)}
+  const sk=streak(),stk=$('#stk');stk.hidden=visit()||!sk.atual;if(sk.atual)stk.textContent=`🔥 ${sk.atual} ${sk.atual===1?'dia':'dias'} lendo`+(sk.melhor>sk.atual?` · recorde: ${sk.melhor}`:'');
   shelfOf('want','wantc','nQ',books.filter(b=>P.quero[b.id]),'');
   const em=books.filter(b=>P.emp[b.id]),late=em.filter(b=>ndias(P.emp[b.id].data,hoje())>30).length;
   shelfOf('loan','loanc','nE',em,late?` · ⚠ ${late} há mais de 30 dias`:'');
@@ -671,6 +720,7 @@ $('#sugB').onclick=sugForm;
 /* ---------- estatísticas e mapa ---------- */
 const ISO={'Brasil':'br','Estados Unidos':'us','Reino Unido':'gb','Irlanda do Norte':'gb','França':'fr','Alemanha':'de','Itália':'it','Áustria':'at','Portugal':'pt','Espanha':'es','Rússia':'ru','Canadá':'ca','Chile':'cl','Argentina':'ar','Peru':'pe','Noruega':'no','Japão':'jp','Grécia':'gr','Angola':'ao','Bélgica':'be','Polônia':'pl','Israel':'il','República Tcheca':'cz','Tchecoslováquia':'cz','Coreia do Sul':'kr','Irlanda':'ie','Índia':'in','Austrália':'au','México':'mx','Suécia':'se','Colômbia':'co','Moçambique':'mz','Hungria':'hu','Dinamarca':'dk','Nigéria':'ng','Turquia':'tr','Suíça':'ch','China':'cn','Ruanda':'rw','Belarus':'by','Bulgária':'bg','Argélia':'dz','Uruguai':'uy','Romênia':'ro','Paquistão':'pk','África do Sul':'za','Egito':'eg','Holanda':'nl','Países Baixos':'nl','Malta':'mt','Martinica':'mq','Líbano':'lb','Bolívia':'bo','Cuba':'cu','Jamaica':'jm','Tanzânia':'tz','Gana':'gh','Quênia':'ke','República do Congo':'cg','Zâmbia':'zm','Cabo Verde':'cv','Mesopotâmia':'iq','Camarões':'cm','Irã':'ir','Venezuela':'ve'};
 const BA={};
+const PAGES={};
 const NOME={},PN={};for(const[n,i]of Object.entries(ISO)){NOME[i]??=n;(PN[i]??=[]).push(n)}
 function statsHtml(){
   const Y=new Date().getFullYear(),L=books.filter(b=>read.has(b.id)),tot=books.length;
@@ -886,6 +936,221 @@ function cmpForm(){
   if(!f.open)f.showModal();
 }
 $('#cmpB').onclick=cmpForm;
+
+
+/* ============ LEITURA: diário, sequência, citações, releituras ============ */
+const diaLog=id=>Object.entries((P.diario||{})[id]||{}).map(([d,p])=>[d,+p]).sort((a,b)=>a[0]<b[0]?-1:1);
+const addDias=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+function streak(){
+  const set=new Set();for(const o of Object.values(P.diario||{}))for(const d of Object.keys(o))set.add(d);
+  const h=hoje();let d=set.has(h)?h:addDias(h,-1),atual=0;
+  while(set.has(d)){atual++;d=addDias(d,-1)}
+  const ds=[...set].sort();let melhor=0,run=0,prev=null;
+  for(const x of ds){run=prev&&addDias(prev,1)===x?run+1:1;if(run>melhor)melhor=run;prev=x}
+  return{atual,melhor,total:set.size};
+}
+function ritmo(id,b){
+  const log=diaLog(id);if(!log.length)return null;
+  const x=P.datas[id]||{},ult=log[log.length-1];
+  let ini=log[0];
+  if(x.ini&&x.ini<log[0][0])ini=[x.ini,0];
+  if(ini===log[0]&&log.length<2)return{log,ult,media:0};
+  const dias=Math.max(1,ndias(ini[0],ult[0])),pgs=ult[1]-ini[1],media=pgs/dias;
+  const tot=+b.paginas||0,rest=tot?tot-ult[1]:0;
+  let falta=null;if(tot&&rest>0&&media>0)falta=Math.ceil(rest/media);
+  return{log,ult,media,tot,rest,falta,ini};
+}
+function grafico(r){
+  const pts=r.ini&&r.ini[1]===0&&r.ini[0]!==r.log[0][0]?[r.ini,...r.log]:r.log;
+  const W=300,H=130,L=30,B=22,T=10,R=10,d0=pts[0][0],span=Math.max(1,ndias(d0,pts[pts.length-1][0]));
+  const mx=Math.max(r.tot||0,...pts.map(p=>p[1]),1);
+  const X=d=>L+(W-L-R)*(ndias(d0,d)/span),Y=p=>T+(H-T-B)*(1-p/mx);
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  const desc=`Gráfico das páginas lidas: de ${pts[0][1]} em ${brd(d0)} até ${r.ult[1]} em ${brd(r.ult[0])}.`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}"><line class="ax" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/><line class="ax" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"/>
+  <text x="${L-4}" y="${T+8}" text-anchor="end">${mx}</text><text x="${L-4}" y="${H-B}" text-anchor="end">0</text>
+  <text x="${L}" y="${H-6}">${brd(d0).slice(0,5)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${brd(pts[pts.length-1][0]).slice(0,5)}</text>
+  <path class="ln" d="${path}"/>${pts.map(p=>`<circle class="pt" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3"><title>${brd(p[0])}: página ${p[1]}</title></circle>`).join('')}</svg>`;
+}
+function diarioHtml(id,b){
+  if(visit())return'';
+  const log=diaLog(id);
+  if(!reading.has(id)&&!log.length)return'';
+  const r=ritmo(id,b);let est='';
+  if(r){
+    if(!r.media&&r.log.length<2)est='Registre mais um dia para eu calcular o seu ritmo.';
+    else{
+      const m=r.media>=10?Math.round(r.media):Math.round(r.media*10)/10;
+      est=`Ritmo: cerca de ${String(m).replace('.',',')} páginas por dia.`;
+      if(r.tot&&r.rest<=0)est+=' Você chegou ao fim do livro!';
+      else if(r.falta!=null)est+=`<br>Tempo estimado para terminar: <b>${r.falta} ${r.falta===1?'dia':'dias'}</b> (por volta de ${brd(addDias(hoje(),r.falta))}).`;
+      else if(!r.tot)est+=' Preencha as páginas do livro (Editar) para estimar o término.';
+    }
+  }
+  return `<section class="sc" id="sd"><h3>📓 Diário de leitura</h3>
+  <div class="row2"><label>Parei na página<input type="number" id="dgp" min="0" inputmode="numeric"></label><label>Dia<input type="date" id="dgd" value="${hoje()}" max="${hoje()}"></label></div>
+  <p><button class="btn fill" type="button" id="dgb">Registrar</button></p>
+  ${r?`<p class="est" aria-live="polite">${est}</p>${r.log.length>=2||(r.ini&&r.ini[1]===0)?grafico(r):''}`:''}
+  ${log.length?`<ul class="lst">${log.slice(-5).reverse().map(([d,p])=>`<li><span>${brd(d)} · página ${p}</span><button class="x" type="button" data-dd="${d}" aria-label="Apagar o registro de ${brd(d)}">×</button></li>`).join('')}</ul>`:''}</section>`;
+}
+function citHtml(id){
+  const l=(P.cit||{})[id]||[];
+  return `<section class="sc"><h3>❝ Citações favoritas</h3>${l.length?`<ul class="lst">${l.map((q,i)=>`<li><div><blockquote>“${esc(q.t)}”</blockquote>${q.pg?`<small style="color:var(--soft)">página ${esc(q.pg)}</small>`:''}</div><button class="x" type="button" data-dq="${i}" aria-label="Apagar esta citação">×</button></li>`).join('')}</ul>`:''}
+  <label style="margin-top:8px">Nova citação<textarea id="cqt" placeholder="Copie aqui um trecho de que gostou"></textarea></label>
+  <div class="row2"><label>Página <small>(opcional)</small><input id="cqp" inputmode="numeric"></label><button class="btn fill" type="button" id="cqb">Salvar citação</button></div></section>`;
+}
+function relHtml(id){
+  const l=(P.rel||{})[id]||[];
+  return `<section class="sc"><h3>🔁 Releituras: ${l.length}</h3>${l.length?`<ul class="lst">${l.map((d,i)=>`<li><span>Relido em ${brd(d)}</span><button class="x" type="button" data-dr="${i}" aria-label="Apagar a releitura de ${brd(d)}">×</button></li>`).join('')}</ul>`:'<p class="mini" style="text-align:left;margin:0">Nenhuma releitura registrada.</p>'}
+  <div class="row2"><label>Data<input type="date" id="rld" value="${hoje()}" max="${hoje()}"></label><button class="btn" type="button" id="rlb">＋ Registrar releitura</button></div></section>`;
+}
+const secFns=[];  // outros blocos da ficha (conexões, link…) entram aqui
+function secHtml(id){const b=books.find(x=>x.id===id);return diarioHtml(id,b)+citHtml(id)+relHtml(id)+secFns.map(f=>f.html(id,b)).join('')}
+function secRefresh(id){const e=$('#sec');if(!e)return;e.innerHTML=secHtml(id);secWire(id)}
+function secWire(id){
+  const q=s=>$('#sec '+s);
+  if(q('#dgb'))q('#dgb').onclick=()=>{
+    const p=q('#dgp').value.trim(),d=q('#dgd').value||hoje();
+    if(!/^\d+$/.test(p)){q('#dgp').focus();return}
+    (P.diario[id]??={})[d]=+p;saveP();secRefresh(id);render();
+  };
+  document.querySelectorAll('#sec [data-dd]').forEach(x=>x.onclick=()=>{delete P.diario[id][x.dataset.dd];if(!Object.keys(P.diario[id]).length)delete P.diario[id];saveP();secRefresh(id);render()});
+  q('#cqb').onclick=()=>{const t=q('#cqt').value.trim();if(!t){q('#cqt').focus();return}(P.cit[id]??=[]).push({t,pg:q('#cqp').value.trim()||'',em:hoje()});saveP();secRefresh(id)};
+  document.querySelectorAll('#sec [data-dq]').forEach(x=>x.onclick=()=>{P.cit[id].splice(+x.dataset.dq,1);if(!P.cit[id].length)delete P.cit[id];saveP();secRefresh(id)});
+  q('#rlb').onclick=()=>{const d=q('#rld').value||hoje();(P.rel[id]??=[]).push(d);P.rel[id].sort();saveP();secRefresh(id);render()};
+  document.querySelectorAll('#sec [data-dr]').forEach(x=>x.onclick=()=>{P.rel[id].splice(+x.dataset.dr,1);if(!P.rel[id].length)delete P.rel[id];saveP();secRefresh(id);render()});
+  for(const f of secFns)if(f.wire)f.wire(id);
+}
+const panel=(t,body)=>`<div class="shelf lab"><div class="tag">${t}</div><div class="sb pg">${body}</div></div>`;
+const ACT={};
+$('#case').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act](a,e)});
+ACT.abrir=a=>open(a.dataset.id);
+
+/* --- aba Citações --- */
+let citQ='';
+const citList=()=>{
+  const q=norm(citQ.trim()),out=[];
+  for(const[id,l]of Object.entries(P.cit||{})){const b=books.find(x=>x.id===id);if(!b)continue;
+    for(const c of l)if(!q||norm(c.t+' '+b.titulo+' '+(b.autor||'')).includes(q))out.push([b,c])}
+  return out;
+};
+const citItems=()=>{const l=citList();return l.length?l.map(([b,c])=>`<div class="qi"><blockquote>“${esc(c.t)}”</blockquote><button class="src" data-act="abrir" data-id="${esc(b.id)}">${esc(b.titulo)}${b.autor?' · '+esc(b.autor):''}${c.pg?' · p. '+esc(c.pg):''}</button></div>`).join(''):`<p class="none">${Object.keys(P.cit||{}).length?'Nenhuma citação com essa busca.':'Ainda não há citações. Abra a ficha de um livro e salve um trecho de que gostou.'}</p>`};
+PAGES.cit={html:()=>panel('Citações favoritas',`<input type="search" id="cq" placeholder="Buscar numa citação, título ou autoria" aria-label="Buscar nas citações" value="${esc(citQ)}"><div id="cqs">${citItems()}</div>`),
+  wire:()=>{$('#cq').oninput=e=>{citQ=e.target.value;$('#cqs').innerHTML=citItems()}}};
+
+/* --- aba Leituras (linha do tempo) --- */
+function leituras(){
+  const ev=[];
+  for(const b of books){const x=P.datas[b.id]||{};if(read.has(b.id)&&x.fim)ev.push({b,d:x.fim,re:false});for(const d of(P.rel||{})[b.id]||[])ev.push({b,d,re:true})}
+  return ev.sort((a,c)=>a.d<c.d?1:a.d>c.d?-1:0);
+}
+PAGES.tl={html:()=>{
+  const ev=leituras(),semData=books.filter(b=>read.has(b.id)&&!(P.datas[b.id]||{}).fim).length;
+  let h='',ano='';
+  for(const e of ev){const y=e.d.slice(0,4);if(y!==ano){ano=y;h+=`<h4>${y}</h4>`}
+    const n=P.notas[e.b.id];
+    h+=`<button class="tli" data-act="abrir" data-id="${esc(e.b.id)}"><span class="cap" data-cap="${esc(e.b.id)}">📖</span><span><b>${esc(e.b.titulo)}</b><small>${esc(e.b.autor||'')}<br>${brd(e.d)}${e.re?' · releitura':''}${n&&!e.re?' · '+'★'.repeat(n):''}</small></span></button>`}
+  return panel('Linha do tempo das leituras',`<div class="tl">${ev.length?h:'<p class="none">Ainda não há leituras com data de término. Marque um livro como lido ou preencha o término na ficha.</p>'}${semData?`<p class="mini">${semData} ${semData===1?'livro lido não tem':'livros lidos não têm'} data de término e não aparecem aqui.</p>`:''}</div>`)},
+  wire:c=>{
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);const b=books.find(x=>x.id===e.target.dataset.cap);if(b)coverUrl(b).then(u=>{if(!u||!e.target.isConnected)return;const im=new Image();im.alt='';im.onload=()=>e.target.replaceChildren(im);im.src=u})}},{rootMargin:'200px'});
+    c.querySelectorAll('[data-cap]').forEach(x=>io.observe(x));
+  }};
+
+/* --- aba Retrospectiva --- */
+function retroDados(Y){
+  const L=books.filter(b=>read.has(b.id)&&((P.datas[b.id]||{}).fim||'').startsWith(Y+'-'));
+  const cnt=a=>{const m={};for(const k of a)m[k]=(m[k]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1]||norm(x[0]).localeCompare(norm(y[0])))};
+  const au=cnt(L.flatMap(autores).filter(a=>a!=='Não identificado'&&a!=='Vários autores')),pa=cnt(L.map(b=>b.pais).filter(Boolean)),ge=cnt(L.map(b=>b.genero).filter(Boolean));
+  const mn=Math.max(0,...L.map(b=>P.notas[b.id]||0));
+  return{Y,L,n:L.length,pg:L.reduce((s,b)=>s+(+b.paginas||0),0),comPg:L.filter(b=>+b.paginas).length,autor:au[0],pais:pa[0],genero:ge[0],nota:mn,melhores:mn?L.filter(b=>P.notas[b.id]===mn):[]};
+}
+const anosLidos=()=>{const y=new Set([new Date().getFullYear()]);for(const b of books)if(read.has(b.id)){const f=(P.datas[b.id]||{}).fim;if(f)y.add(+f.slice(0,4))}return[...y].sort((a,b)=>b-a)};
+let retY=null;
+async function desenhaRetro(cv,d){
+  try{await document.fonts.load('500 80px Fraunces');await document.fonts.load('700 36px Nunito')}catch(e){}
+  const c=cv.getContext('2d'),W=1080,H=1350;
+  c.fillStyle='#e3e8df';c.fillRect(0,0,W,H);
+  c.fillStyle='#7d5435';c.fillRect(0,0,W,26);c.fillRect(0,H-26,W,26);
+  c.fillStyle='#2f3a35';c.textAlign='center';
+  c.font='500 84px Fraunces,Georgia,serif';c.fillText('Minhas leituras',W/2,170);
+  c.fillStyle='#3f6f6a';c.font='500 150px Fraunces,Georgia,serif';c.fillText(String(d.Y),W/2,320);
+  const linhas=[['Livros lidos',String(d.n)],['Páginas',d.pg?d.pg.toLocaleString('pt-BR'):'—'],['Autoria mais lida',d.autor?d.autor[0]:'—'],['País mais lido',d.pais?d.pais[0]:'—'],['Gênero favorito',d.genero?d.genero[0]:'—'],['Melhor nota',d.melhores.length?'★'.repeat(d.nota)+'  '+d.melhores[0].titulo:'—']];
+  let y=430;
+  for(const[k,v]of linhas){
+    c.fillStyle='#f8f9f5';c.beginPath();c.roundRect(70,y-48,W-140,128,28);c.fill();
+    c.fillStyle='#66756d';c.font='600 30px Nunito,sans-serif';c.textAlign='left';c.fillText(k,110,y);
+    c.fillStyle='#2f3a35';c.font='500 44px Fraunces,Georgia,serif';
+    let t=v;while(c.measureText(t).width>W-220&&t.length>4)t=t.slice(0,-2);if(t!==v)t=t.trimEnd()+'…';
+    c.fillText(t,110,y+58);y+=148;
+  }
+  c.textAlign='center';c.fillStyle='#66756d';c.font='italic 32px Fraunces,Georgia,serif';c.fillText('Estante do Douglas',W/2,H-62);
+}
+PAGES.ret={html:()=>{
+  const ys=anosLidos();if(retY==null||!ys.includes(retY))retY=ys.find(y=>retroDados(y).n)||ys[0];
+  const d=retroDados(retY);
+  const op=ys.map(y=>`<option${y===retY?' selected':''}>${y}</option>`).join('');
+  return panel('Retrospectiva do ano',`<label>Ano <select id="rey" aria-label="Ano da retrospectiva">${op}</select></label>
+  ${d.n?`<div class="big"><div><b>${d.n}</b><small>livros lidos</small></div><div><b>${d.pg.toLocaleString('pt-BR')}</b><small>páginas${d.comPg<d.n?` (de ${d.comPg} com o dado)`:''}</small></div></div>
+  <p class="mini" style="text-align:left">Autoria mais lida: <b>${d.autor?esc(d.autor[0])+' ('+d.autor[1]+')':'—'}</b><br>País mais lido: <b>${d.pais?esc(d.pais[0])+' ('+d.pais[1]+')':'—'}</b><br>Gênero favorito: <b>${d.genero?esc(d.genero[0])+' ('+d.genero[1]+')':'—'}</b><br>Melhor nota: <b>${d.melhores.length?'★'.repeat(d.nota)+' '+esc(d.melhores.slice(0,3).map(b=>b.titulo).join('; ')):'—'}</b></p>
+  <canvas class="retc" id="retc" width="1080" height="1350" role="img" aria-label="Imagem da retrospectiva de ${d.Y}"></canvas><p><button class="btn fill" id="rets">⬇ Salvar como imagem</button></p>`
+  :`<p class="none">Nenhum livro com data de término em ${retY}. Preencha o término na ficha dos livros lidos.</p>`}`)},
+  wire:()=>{
+    $('#rey').onchange=e=>{retY=+e.target.value;render()};
+    const cv=$('#retc');if(!cv)return;const d=retroDados(retY);
+    desenhaRetro(cv,d);
+    $('#rets').onclick=async()=>{await desenhaRetro(cv,d);cv.toBlob(b=>dl('retrospectiva-'+d.Y+'.png',b),'image/png')};
+  }};
+
+/* --- aba Conquistas e desafios --- */
+function desafioProg(d){
+  const L=books.filter(b=>read.has(b.id)&&(!d.ano||((P.datas[b.id]||{}).fim||'').startsWith(d.ano+'-'))&&(!d.pais||norm(b.pais)===norm(d.pais))&&(!d.genero||norm(b.genero)===norm(d.genero))&&(!d.texto||norm([b.titulo,b.autor,b.obs,b.genero,b.editora,cidadeOf(b),b.pais].join(' ')).includes(norm(d.texto))));
+  let n=0;
+  if(d.tipo==='paises')n=new Set(L.map(b=>b.pais).filter(Boolean)).size;
+  else if(d.tipo==='autores')n=new Set(L.flatMap(autores).filter(a=>a!=='Não identificado'&&a!=='Vários autores')).size;
+  else if(d.tipo==='paginas')n=L.reduce((s,b)=>s+(+b.paginas||0),0);
+  else n=L.length;
+  return n;
+}
+const TIPOS={livros:'livros lidos',paises:'países diferentes',autores:'autores diferentes',paginas:'páginas lidas'};
+function conquistas(){
+  const nl=books.filter(b=>read.has(b.id)),sk=streak(),Y=new Date().getFullYear();
+  const paises=new Set(nl.map(b=>b.pais).filter(Boolean)).size,grande=nl.some(b=>+b.paginas>800);
+  const ncit=Object.values(P.cit||{}).reduce((s,l)=>s+l.length,0),nrel=Object.values(P.rel||{}).reduce((s,l)=>s+l.length,0);
+  const meta=+P.metas[Y]||0,feitos=nl.filter(b=>((P.datas[b.id]||{}).fim||'').startsWith(Y+'-')).length;
+  const nn=Object.keys(P.notas||{}).length,nsig=books.filter(isSig).length;
+  const C=(ic,t,desc,at,ob)=>({ic,t,desc,at,ob});
+  return[C('📗','Primeiro livro','Marque o primeiro livro como lido',nl.length,1),C('📚','10 lidos','10 livros lidos',nl.length,10),C('🥈','50 lidos','50 livros lidos',nl.length,50),C('💯','100 lidos','100 livros lidos',nl.length,100),C('🏆','200 lidos','200 livros lidos',nl.length,200),C('👑','300 lidos','300 livros lidos',nl.length,300),
+    C('🧱','Tijolão','Ler um livro com mais de 800 páginas',grande?1:0,1),C('🌍','5 países','Ler autores de 5 países',paises,5),C('🧭','10 países','Ler autores de 10 países',paises,10),C('🌐','20 países','Ler autores de 20 países',paises,20),
+    C('🔥','7 dias seguidos','Registrar o diário por 7 dias seguidos',sk.melhor,7),C('🌋','30 dias seguidos','Registrar o diário por 30 dias seguidos',sk.melhor,30),
+    C('🎯','Meta do ano','Cumprir a meta de leitura de '+Y,meta?feitos:0,meta||1),C('❝','Colecionador de frases','Guardar 10 citações',ncit,10),C('🔁','Releitor','Reler um livro',nrel,1),C('⭐','Crítico','Dar nota a 10 livros',nn,10),C('✍','Autógrafos','Ter 10 livros autografados',nsig,10)];
+}
+const selo=(ic,t,sub,on)=>`<div class="selo${on?'':' off'}"><div class="m" aria-hidden="true">${ic}</div><b>${esc(t)}</b><small>${esc(sub)}</small><span style="position:absolute;left:-9999px">${on?'conquistado':'ainda não conquistado'}</span></div>`;
+PAGES.conq={html:()=>{
+  const cq=conquistas(),ds=P.des||[];
+  const dh=ds.map(d=>{const n=desafioProg(d),ok=n>=d.meta,p=Math.min(100,Math.round(n/d.meta*100));
+    return `<div class="dsf"><b>${ok?'🏅 ':''}${esc(d.nome)}</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${esc(d.nome)}"><i style="width:${p}%"></i></div><p class="mini">${n} de ${d.meta} ${TIPOS[d.tipo]||''}${ok?' · concluído!':''}</p><button class="btn" data-act="desedit" data-i="${esc(d.id)}">Editar</button></div>`}).join('');
+  const feitos=ds.filter(d=>desafioProg(d)>=d.meta);
+  return panel('Desafios',`${dh||'<p class="mini" style="text-align:left">Crie desafios como “autores de 10 países” ou “5 livros de uma cidade”.</p>'}<p><button class="btn fill" data-act="desnovo">＋ Novo desafio</button></p>${feitos.length?`<div class="selos">${feitos.map(d=>selo('🏅',d.nome,'desafio concluído',true)).join('')}</div>`:''}`)
+  +panel(`Conquistas <small>${cq.filter(c=>c.at>=c.ob).length} de ${cq.length}</small>`,`<div class="selos">${cq.map(c=>selo(c.ic,c.t,c.at>=c.ob?c.desc:Math.min(c.at,c.ob)+' de '+c.ob+' · '+c.desc,c.at>=c.ob)).join('')}</div>`)}};
+function desForm(id){
+  const f=$('#frm'),d=(P.des||[]).find(x=>x.id===id)||{tipo:'livros',meta:5};
+  f.innerHTML=`<form class="f" id="dsfm"><h2>${id?'Editar desafio':'Novo desafio'}</h2>
+  <label>Nome do desafio<input name="nome" required placeholder="ex.: Autores de 10 países" value="${esc(d.nome||'')}"></label>
+  <div class="two"><label>Contar<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${d.tipo===k?' selected':''}>${v}</option>`).join('')}</select></label><label>Meta<input name="meta" type="number" min="1" required inputmode="numeric" value="${esc(d.meta)}"></label></div>
+  <p style="margin:0;font-size:13px;color:var(--soft)">Filtros opcionais. Só livros já lidos entram na conta.</p>
+  <div class="two"><label>País<input name="pais" list="pais" value="${esc(d.pais||'')}"></label><label>Gênero<input name="genero" list="gens" value="${esc(d.genero||'')}"></label></div>
+  <div class="two"><label>Texto<input name="texto" placeholder="ex.: Bahia" value="${esc(d.texto||'')}"></label><label>Lidos em<input name="ano" inputmode="numeric" placeholder="ano" value="${esc(d.ano||'')}"></label></div>
+  <p style="margin:0;font-size:13px;color:var(--soft)">“Texto” procura no título, autoria, observações, gênero, editora, país e cidade. Por exemplo, para “5 autoras baianas”, use meta 5 e escreva “baiana” nas observações dos livros.</p></form>
+  <div class="act"><button class="lido" id="dsv">Salvar</button><button id="dsx">Cancelar</button>${id?'<button class="del" id="dsd">Excluir desafio</button>':''}</div>`;
+  fillLists();
+  $('#dsx').onclick=()=>f.close();
+  $('#dsv').onclick=()=>{const fm=$('#dsfm');if(!fm.reportValidity())return;const g=n=>fm.elements[n].value.trim();
+    const o={id:id||'d'+Date.now(),nome:g('nome'),tipo:g('tipo'),meta:Math.max(1,Math.floor(+g('meta'))),pais:g('pais'),genero:g('genero'),texto:g('texto'),ano:g('ano')};
+    P.des=P.des||[];const i=P.des.findIndex(x=>x.id===o.id);i<0?P.des.push(o):P.des[i]=o;saveP();render();f.close()};
+  if(id)$('#dsd').onclick=()=>{if(!confirm('Excluir este desafio?'))return;P.des=P.des.filter(x=>x.id!==id);saveP();render();f.close()};
+  if(!f.open)f.showModal();
+}
+ACT.desnovo=()=>desForm(null);ACT.desedit=a=>desForm(a.dataset.i);
 
 /* ---------- CSV, backup, abajur, ordem ---------- */
 function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
