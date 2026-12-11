@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estante do Douglas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3f6f6a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..500,100&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -226,6 +230,30 @@ dialog.wide{width:min(560px,94vw)}
 .cx{display:flex;flex-wrap:wrap;gap:6px}.cx .chip{font-size:13px;padding:4px 12px;min-height:44px}
 .streak.wk .lk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--acc);font:700 16px Nunito,sans-serif;cursor:pointer;text-decoration:underline}
 .mapa svg{max-width:560px;margin:0 auto}
+
+/* ---- visual: arrastar, animação, temas, barra fixa ---- */
+.sp.drag{z-index:60;transition:none;box-shadow:0 14px 24px -8px rgb(0 0 0/.55);cursor:grabbing;touch-action:none}
+.sp.dt{outline:2px dashed var(--acc);outline-offset:2px}
+.sp.dtb{box-shadow:-6px 0 0 -1px var(--acc)}.sp.dta{box-shadow:6px 0 0 -1px var(--acc)}
+body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.sp.puxa{transform:translateY(-24px)}
+@keyframes saca{0%{transform:translate(var(--dx,0),var(--dy,0)) scale(.1,.45) rotateY(75deg);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
+@media(prefers-reduced-motion:reduce){dialog#dlg.saca[open]{animation:none}.sp.puxa{transform:none}}
+:root[data-shelf=clara]{--wood:#d9b98c;--wood2:#b98f5c;--wood3:#ecd5ad;--back:#e9e2d2}
+:root[data-shelf=escura]{--wood:#4a2f1e;--wood2:#2f1c10;--wood3:#6b4630;--back:#3a342f}
+:root[data-shelf=metal]{--wood:#8d98a0;--wood2:#5d676f;--wood3:#b9c2c8;--back:#cfd5d9}
+:root[data-shelf=antiga]{--wood:#7a4a26;--wood2:#4a2a14;--wood3:#a06b3c;--back:#cdb98f}
+:root[data-shelf=antiga] .case{background-image:repeating-linear-gradient(90deg,rgb(0 0 0/.07) 0 2px,transparent 2px 11px)}
+:root[data-shelf=antiga] .shelf{box-shadow:inset 0 10px 14px -8px rgb(70 40 10/.45),inset 0 0 40px rgb(120 80 30/.22)}
+:root[data-shelf=metal] .shelf::after{background:linear-gradient(#cfd6db,#8d98a0 45%,#5d676f)}
+:root[data-shelf=metal] .case{background-image:repeating-linear-gradient(0deg,rgb(255 255 255/.06) 0 1px,transparent 1px 4px)}
+@media(max-width:700px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:2px;box-shadow:0 -8px 18px -12px rgb(0 0 0/.4);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;white-space:nowrap}
+  .wrap{padding-bottom:100px}
+}
 </style>
 </head>
 <body>
@@ -247,7 +275,7 @@ dialog.wide{width:min(560px,94vw)}
   <p class="streak wk" id="wk" hidden></p>
   <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="sugB">🎲 Me sugira um livro</button><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
   <details class="mais"><summary>⋯ Mais opções</summary>
-    <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
+    <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option><option value="manual">Minha ordem (arrastar)</option></select></label><label class="srt">Tema da estante <select id="tema"><option value="">Nogueira (padrão)</option><option value="clara">Madeira clara</option><option value="escura">Madeira escura</option><option value="metal">Metal</option><option value="antiga">Biblioteca antiga</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
     <div class="tools"><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
     <div class="tools"><label class="srt" id="fcmL">Cômodo <select id="fcm"><option value="">Todos</option></select></label><label class="srt">Estado do exemplar <select id="fest"><option value="">Todos</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="gasto">Gasto</option><option value="restauro">Precisa de restauro</option></select></label></div>
     <div class="tools"><button id="rodaB">🎡 Roda de leitura</button></div>
@@ -299,7 +327,7 @@ try{read=new Set(JSON.parse(localStorage.getItem('estante-lidos')||'[]'))}catch(
 const PK='estante-pessoal';
 const emptyP=()=>({metas:{},datas:{},notas:{},anot:{},quero:{},emp:{},prefs:{},em:0,diario:{},cit:{},rel:{},des:[],desejos:[],pode:{},roda:{sem:'',id:'',hist:[]},ordem:[],cidades:{},compl:{}});
 let P=emptyP();try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
-let paisF=null;
+let paisF=null,curCmp=null;
 const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const brd=d=>d?d.split('-').reverse().join('/'):'';
 const ndias=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
@@ -350,8 +378,9 @@ function render(){
   const vis=b=>match(b,q)&&pass(b);
   const sortT=(a,b)=>norm(a.titulo).localeCompare(norm(b.titulo));
   const byAut=(a,b)=>sname(autores(a)[0]).localeCompare(sname(autores(b)[0]))||sortT(a,b);
-  const o=P.prefs.ordem||'autor';
-  const cmp=o==='titulo'?sortT:o==='ano'?(a,b)=>((+a.ano||9999)-(+b.ano||9999))||byAut(a,b):o==='cor'?(a,b)=>hue(bcol(a))-hue(bcol(b))||byAut(a,b):byAut;
+  const o=P.prefs.ordem||'autor',OI=new Map((P.ordem||[]).map((x,i)=>[x,i])),oi=b=>OI.has(b.id)?OI.get(b.id):1e9;
+  const cmp=o==='manual'?(a,b)=>oi(a)-oi(b)||byAut(a,b):o==='titulo'?sortT:o==='ano'?(a,b)=>((+a.ano||9999)-(+b.ano||9999))||byAut(a,b):o==='cor'?(a,b)=>hue(bcol(a))-hue(bcol(b))||byAut(a,b):byAut;
+  curCmp=cmp;
   let html='';
   if(PAGES[view]){c.innerHTML=PAGES[view].html();if(PAGES[view].wire)PAGES[view].wire(c);return}
   if(view==='stats'){c.innerHTML=statsHtml();mapa();return}
@@ -404,7 +433,7 @@ function open(id){
   $('#tl').onclick=()=>{toggleIng(id);open(id)};
   $('#ed').onclick=()=>{d.close();editForm(id)};
   $('#fc').onclick=()=>d.close();
-  if(!d.open)d.showModal();
+  if(!d.open){sacaLivro(id,d);d.showModal()}
 }
 
 let tmr=null;
@@ -449,7 +478,7 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()})
 $('#q').addEventListener('input',render);
 $('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();if(b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'});if(matchMedia('(max-width:700px)').matches)scrollTo({top:Math.max(0,$('#case').getBoundingClientRect().top+scrollY-70),behavior:'smooth'})});
 const ro=new ResizeObserver(()=>{if(view==='tudo'||view==='sig')render()});ro.observe($('#case'));
 
 /* ---------- GitHub ---------- */
@@ -1352,6 +1381,89 @@ function rodaLinha(){
 }
 $('#rodaB').onclick=rodaForm;
 
+
+/* ============ VISUAL: arrastar lombadas, animação, temas, PWA ============ */
+/* --- arrastar lombadas (pointer events; no toque, segure um instante) --- */
+const isManual=()=>(P.prefs.ordem==='manual'&&view==='tudo');
+let drag=null,noClick=false;
+const reorderIds=(id,alvo,antes)=>{
+  const ids=[...books].sort(curCmp).map(b=>b.id).filter(x=>x!==id);
+  let i=ids.indexOf(alvo);if(i<0)return;if(!antes)i++;
+  ids.splice(i,0,id);P.ordem=ids;saveP();
+};
+function dragStart(){
+  if(!drag||drag.on)return;drag.on=true;drag.sp.classList.add('drag');
+  document.body.classList.add('arrastando');
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+}
+function dragEnd(cancel){
+  if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);
+  document.body.classList.remove('arrastando');
+  document.querySelectorAll('.sp.dt').forEach(x=>x.classList.remove('dt','dtb','dta'));
+  if(!d.on)return;
+  d.sp.classList.remove('drag');d.sp.style.transform='';
+  noClick=true;setTimeout(()=>noClick=false,50);
+  if(!cancel&&d.alvo&&d.alvo!==d.id){reorderIds(d.id,d.alvo,d.antes);}
+  render();
+}
+$('#case').addEventListener('pointerdown',e=>{
+  if(!isManual()||(e.pointerType==='mouse'&&e.button!==0))return;
+  const sp=e.target.closest('.sp');if(!sp)return;
+  drag={sp,id:sp.dataset.id,x:e.clientX,y:e.clientY,sy:scrollY,on:false,touch:e.pointerType!=='mouse',alvo:null,antes:true};
+  if(drag.touch)drag.timer=setTimeout(dragStart,380);
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const mx=e.clientX-drag.x,my=e.clientY-drag.y;
+  if(!drag.on){
+    const d=Math.hypot(mx,my);
+    if(drag.touch){if(d>10){clearTimeout(drag.timer);drag=null}}
+    else if(d>6)dragStart();
+    if(!drag||!drag.on)return;
+  }
+  if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-90)scrollBy(0,14);
+  drag.sp.style.transform=`translate(${mx}px,${my+(scrollY-drag.sy)}px) scale(1.08)`;
+  const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('sp')&&x!==drag.sp&&$('#case').contains(x));
+  document.querySelectorAll('.sp.dt').forEach(x=>x.classList.remove('dt','dtb','dta'));
+  if(el){const r=el.getBoundingClientRect();drag.alvo=el.dataset.id;drag.antes=e.clientX<r.left+r.width/2;el.classList.add('dt',drag.antes?'dtb':'dta')}else drag.alvo=null;
+});
+document.addEventListener('pointerup',()=>dragEnd(false));
+document.addEventListener('pointercancel',()=>dragEnd(true));
+document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+$('#case').addEventListener('contextmenu',e=>{if(drag&&drag.touch)e.preventDefault()});
+$('#case').addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault()}},true);
+/* teclado: Alt + setas move a lombada focada */
+$('#case').addEventListener('keydown',e=>{
+  if(!isManual()||!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+  const sp=e.target.closest&&e.target.closest('.sp');if(!sp)return;
+  e.preventDefault();
+  const vis=[...document.querySelectorAll('#case .sp')].map(x=>x.dataset.id),i=vis.indexOf(sp.dataset.id),j=e.key==='ArrowLeft'?i-1:i+1;
+  if(j<0||j>=vis.length)return;
+  reorderIds(sp.dataset.id,vis[j],e.key==='ArrowLeft');render();
+  const n=document.querySelector(`#case .sp[data-id="${sp.dataset.id}"]`);if(n)n.focus();
+});
+
+/* --- temas de estante --- */
+const TEMAS={'':'Nogueira (padrão)',clara:'Madeira clara',escura:'Madeira escura',metal:'Metal',antiga:'Biblioteca antiga'};
+function aplicaTema(){const t=P.prefs.tema||'';if(t&&TEMAS[t])document.documentElement.dataset.shelf=t;else document.documentElement.removeAttribute('data-shelf');$('#tema').value=TEMAS[t]!=null?t:''}
+$('#tema').onchange=e=>{P.prefs.tema=e.target.value;saveP();aplicaTema()};
+
+/* --- animação ao abrir a ficha: o livro sai da prateleira --- */
+function sacaLivro(id,d){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const sp=document.querySelector(`.sp[data-id="${CSS.escape(id)}"]`);if(!sp)return;
+  const r=sp.getBoundingClientRect();
+  d.style.setProperty('--dx',(r.left+r.width/2-innerWidth/2)+'px');d.style.setProperty('--dy',(r.top+r.height/2-innerHeight/2)+'px');
+  d.classList.remove('saca');void d.offsetWidth;d.classList.add('saca');
+  d.addEventListener('animationend',()=>d.classList.remove('saca'),{once:true});
+  sp.classList.add('puxa');setTimeout(()=>sp.classList.remove('puxa'),500);
+}
+
+/* --- PWA --- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
 /* ---------- CSV, backup, abajur, ordem ---------- */
 function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function exportCsv(){
@@ -1386,13 +1498,13 @@ function abajur(on){
   if(on)document.documentElement.dataset.theme='dark';else document.documentElement.removeAttribute('data-theme');
   $('#abjB').setAttribute('aria-pressed',on);
 }
-function initUI(){$('#ord').value=P.prefs.ordem||'autor';abajur(!!P.prefs.abajur)}
+function initUI(){$('#ord').value=P.prefs.ordem||'autor';abajur(!!P.prefs.abajur);aplicaTema()}
 $('#csvB').onclick=exportCsv;
 $('#bkpB').onclick=exportBackup;
 $('#impB').onclick=()=>$('#impF').click();
 $('#impF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
 $('#abjB').onclick=()=>{P.prefs.abajur=!P.prefs.abajur;abajur(P.prefs.abajur);saveP()};
-$('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render()};
+$('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render();if(e.target.value==='manual'){view='tudo';document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='tudo'));render();$('#save').textContent='Minha ordem: arraste as lombadas na aba Estante (no celular, segure um instante antes de arrastar). Com o teclado, use Alt + setas.'}};
 initUI();
 
 rodaLinha();render();
