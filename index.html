@@ -117,6 +117,49 @@ form.f small{color:var(--soft);font-weight:400}
 .note{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.sp,.bar i{transition:none}}
 @media(max-width:600px){.row{min-height:170px}.case{padding:10px}.shelf::after{left:-10px;right:-10px}}
+/* novidades */
+select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tools button,.tools select,.tools label.srt{min-height:44px}
+.tools label.srt{display:inline-flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;color:var(--soft)}
+select{font:700 14px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px}
+.meta{max-width:380px;margin:12px auto 0;text-align:center}
+.meta .bar{margin-top:6px}
+.xt{padding:0 26px 4px;display:grid;gap:12px}
+.xt label,.xt .lb{display:grid;gap:4px;font-size:14px;color:var(--soft);font-weight:600}
+.xt input,.xt textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+.xt textarea{min-height:80px;resize:vertical}
+.xt .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xt .dias{margin:0;font-size:14px;color:var(--soft)}
+.xt .warn{margin:0}
+.stars{display:flex;gap:0}
+.stars button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:var(--line)}
+.stars button.on{color:#b8863b}
+.cv{display:flex;justify-content:center;min-height:150px}
+.cv img{max-height:180px;max-width:100%;border-radius:6px;box-shadow:0 6px 14px -6px rgb(0 0 0/.5)}
+.cv .ph{width:100px;height:150px;border-radius:6px;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--back) 70%,var(--card))}
+.act .q,.act .emp{flex-basis:100%;border-color:var(--acc);color:var(--acc)}
+.act .q.on,.act .emp.on{background:var(--acc);color:#fff}
+.sb{padding:4px 0 26px}
+.br{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br div{height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.br i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.br b{font-weight:700;min-width:2ch;text-align:right}
+.big{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:6px 0 26px}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;text-align:center;min-width:130px}
+.big b{display:block;font:500 28px Fraunces,serif}
+.big small{color:var(--soft)}
+.mapa svg{width:100%;height:auto;display:block}
+.mapa path{stroke:var(--bg);stroke-width:.4}
+.mapa path.has{cursor:pointer}
+.mapa path.has:hover,.mapa path.has:focus-visible{stroke:var(--ink);stroke-width:1.4;outline:none}
+.mini{font-size:13px;color:var(--soft);text-align:center;margin:6px 0 0}
+#pf{margin-bottom:10px}#pf b{font-weight:700}
+.abajur .case{position:relative}
+.abajur .case::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:5;
+background:radial-gradient(ellipse 75% 60% at 50% -8%,rgb(255 198 120/.42),rgb(255 170 80/.14) 50%,transparent 75%)}
+.abajur .shelf{box-shadow:inset 0 10px 14px -8px rgb(255 190 110/.28)}
+@media(max-width:420px){.xt .two{grid-template-columns:1fr}.br{grid-template-columns:minmax(70px,38%) 1fr auto}}
 </style>
 </head>
 <body>
@@ -133,9 +176,14 @@ form.f small{color:var(--soft);font-weight:400}
     <button class="chip" data-f="lidos" aria-pressed="false">Lidos <b id="nL">0</b></button>
     <button class="chip" data-f="nao" aria-pressed="false">Não lidos <b id="nN">0</b></button>
   </div>
+  <div class="meta"><button class="chip" id="metaB"></button><div class="bar" id="metaBar" role="progressbar" aria-label="Meta de leitura do ano" aria-valuemin="0" aria-valuemax="100" hidden><i id="mb" style="width:0"></i></div></div>
   <div class="tools"><button class="add" id="addB">+ Adicionar livro</button><button id="cfgB">⚙ Conexão com o GitHub</button></div>
+  <div class="tools"><button id="sugB">🎲 Me sugira um livro</button><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="abjB" aria-pressed="false">🕯 Abajur</button></div>
+  <div class="tools"><button id="csvB">⬇ Lista em CSV</button><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
   <div class="bar" aria-hidden="true"><i id="pb" style="width:0"></i></div>
   <section class="now" id="now" hidden><h3>📖 Lendo agora<small id="nR"></small></h3><div class="case" id="nowc"></div></section>
+  <section class="now" id="want" hidden><h3>🔖 Quero ler<small id="nQ"></small></h3><div class="case" id="wantc"></div></section>
+  <section class="now" id="loan" hidden><h3>🤝 Emprestados<small id="nE"></small></h3><div class="case" id="loanc"></div></section>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="tudo" aria-selected="true">Estante</button>
     <button class="tab" role="tab" data-v="autor" aria-selected="false">Autoria</button>
@@ -143,7 +191,9 @@ form.f small{color:var(--soft);font-weight:400}
     <button class="tab" role="tab" data-v="editora" aria-selected="false">Editora</button>
     <button class="tab" role="tab" data-v="genero" aria-selected="false">Gênero</button>
     <button class="tab" role="tab" data-v="sig" aria-selected="false">✍ Autografados<span class="n" id="nS"></span></button>
+    <button class="tab" role="tab" data-v="stats" aria-selected="false">📊 Estatísticas</button>
   </div>
+  <p class="intro" id="pf" hidden></p>
   <div class="case" id="case"></div>
   <p class="note" id="save">Toque numa lombada para ver a ficha do livro.</p>
 </div>
@@ -164,6 +214,17 @@ try{signed=new Set(JSON.parse(localStorage.getItem('estante-autografos')||'[]'))
 const isSig=b=>!!b.autografado||signed.has(b.id);
 try{read=new Set(JSON.parse(localStorage.getItem('estante-lidos')||'[]'))}catch(e){}
 
+/* ---------- dados pessoais novos: um único objeto ---------- */
+const PK='estante-pessoal';
+const emptyP=()=>({metas:{},datas:{},notas:{},anot:{},quero:{},emp:{},prefs:{},em:0});
+let P=emptyP();try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+let paisF=null;
+const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const brd=d=>d?d.split('-').reverse().join('/'):'';
+const ndias=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const bcol=b=>b.cor||PAL[hash(b.id)%PAL.length];
+const hue=c=>{const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return 999;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;const h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(h*60+360)%360};
+
 const spine=b=>{
   const h=hash(b.id),pg=+b.paginas||250;
   const w=Math.max(26,Math.min(58,20+pg/14)),ht=150+(h%5)*9+Math.min(30,pg/25);
@@ -176,7 +237,7 @@ const bookend=`<svg class="deco" width="30" height="70" viewBox="0 0 30 70" aria
 const autores=b=>{const a=String(b.autor||'').replace(/\s*\(orgs?\.\)\s*$/i,'').replace(/\s+e outros$/i,'').trim();if(!a)return['Não identificado'];if(/^vários autores$/i.test(a))return['Vários autores'];return a.split(/\s*,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean)};
 const SUF=/^(filho|junior|júnior|neto|sobrinho)$/i;
 const sname=n=>{if(n==='Não identificado'||n==='Vários autores')return'~'+n;const w=String(n).split(/\s+/);let i=w.length-1;if(i>0&&SUF.test(w[i]))i--;return norm(w.slice(i).join(' ')+' '+w.slice(0,i).join(' '))};
-const match=(b,q)=>!q||q.split(/\s+/).every(t=>norm([b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero].join(' ')).includes(t));
+const match=(b,q)=>(!paisF||paisF.includes(b.pais))&&(!q||q.split(/\s+/).every(t=>norm([b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero].join(' ')).includes(t)));
 const pass=b=>filt==='todos'||(filt==='lidos'?read.has(b.id):!read.has(b.id));
 
 function render(){
@@ -190,6 +251,9 @@ function render(){
   const now=books.filter(b=>reading.has(b.id));
   $('#now').hidden=!now.length;
   if(now.length){$('#nR').textContent=now.length;$('#nowc').innerHTML=`<div class="shelf"><div class="row">${bookend}${now.map(spine).join('')}${plant}</div></div>`}
+  extras();
+  const pf=$('#pf');pf.hidden=!paisF;
+  if(paisF){pf.innerHTML=`Mostrando só os livros de <b>${esc(paisF[0])}</b> <button class="chip" id="pfx">Limpar filtro</button>`;$('#pfx').onclick=()=>{paisF=null;render()}}
   const c=$('#case');
   if(!books.length){
     const g=[34,28,44,30,38,26,48,32].map((w,i)=>`<div class="ghost" style="width:${w}px;height:${150+(i*37%5)*10}px"></div>`).join('');
@@ -198,9 +262,13 @@ function render(){
   }
   const vis=b=>match(b,q)&&pass(b);
   const sortT=(a,b)=>norm(a.titulo).localeCompare(norm(b.titulo));
+  const byAut=(a,b)=>sname(autores(a)[0]).localeCompare(sname(autores(b)[0]))||sortT(a,b);
+  const o=P.prefs.ordem||'autor';
+  const cmp=o==='titulo'?sortT:o==='ano'?(a,b)=>((+a.ano||9999)-(+b.ano||9999))||byAut(a,b):o==='cor'?(a,b)=>hue(bcol(a))-hue(bcol(b))||byAut(a,b):byAut;
   let html='';
+  if(view==='stats'){c.innerHTML=statsHtml();mapa();return}
   if(view==='sig'){
-    const shown=books.filter(b=>isSig(b)&&vis(b)).sort((a,b)=>sname(autores(a)[0]).localeCompare(sname(autores(b)[0]))||sortT(a,b));
+    const shown=books.filter(b=>isSig(b)&&vis(b)).sort(cmp);
     const intro=`<p class="intro">Os livros com dedicatória ou assinatura da autoria. Para incluir um, abra a ficha do livro e toque em “Autografado”.</p>`;
     if(!shown.length){c.innerHTML=intro+`<div class="shelf"><p class="none">${books.some(isSig)?'Nenhum autografado com esse filtro.':'Ainda não há livros autografados marcados.'}</p><div class="row" style="min-height:30px"></div></div>`;return}
     const per=Math.max(8,Math.floor(c.clientWidth/42));
@@ -210,7 +278,7 @@ function render(){
       html+=`<div class="shelf"><div class="row">${i===0?bookend:''}${part}${i+per>=shown.length?plant:''}</div></div>`;
     }
   }else if(view==='tudo'){
-    const list=[...books].sort((a,b)=>sname(autores(a)[0]).localeCompare(sname(autores(b)[0]))||sortT(a,b));
+    const list=[...books].sort(cmp);
     const shown=list.filter(vis);
     if(!shown.length){c.innerHTML=`<div class="shelf"><p class="none">Nenhum livro encontrado por aqui.</p><div class="row" style="min-height:30px"></div></div>`;return}
     const per=Math.max(8,Math.floor(c.clientWidth/42));
@@ -238,7 +306,11 @@ function open(id){
   d.innerHTML=`<div class="fh" style="background:${esc(col)}"><h2>${esc(b.titulo||'Lombada não identificada')}</h2><p>${esc(b.autor||'Autoria a confirmar')}</p></div>
   ${b.obs?`<p class="warn" style="margin-top:16px">${esc(b.obs)}</p>`:''}
   <dl>${row('País',b.pais)}${row('Editora',b.editora)}${row('Ano',b.ano)}${row('Páginas',b.paginas)}${row('Gênero',b.genero)}</dl>
-  <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
+  ${fichaExtra(id)}
+  <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button class="q${P.quero[id]?' on':''}" id="tq">${P.quero[id]?'🔖 Quero ler · tirar da lista':'🔖 Quero ler'}</button><button class="emp${P.emp[id]?' on':''}" id="te">${P.emp[id]?'↩ Devolvido · tirar de emprestados':'🤝 Emprestar'}</button><button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
+  fichaWire(b);
+  $('#tq').onclick=()=>{P.quero[id]?delete P.quero[id]:P.quero[id]=true;saveP();render();open(id)};
+  $('#te').onclick=()=>{if(P.emp[id]){delete P.emp[id];saveP();render();open(id)}else{d.close();loanForm(id)}};
   $('#tg').onclick=()=>{toggle(id);open(id)};
   $('#ts').onclick=()=>{toggleSig(id);open(id)};
   $('#tl').onclick=()=>{toggleIng(id);open(id)};
@@ -250,6 +322,7 @@ function open(id){
 let tmr=null;
 function toggle(id){
   if(read.has(id))read.delete(id);else{read.add(id);if(reading.delete(id))saveIng()}
+  {const x=P.datas[id]??={};if(read.has(id)){if(!x.fim)x.fim=hoje();delete P.quero[id]}else delete x.fim;saveP()}
   try{localStorage.setItem('estante-lidos',JSON.stringify([...read]))}catch(e){}
   render();
   clearTimeout(tmr);
@@ -266,7 +339,9 @@ function saveIng(){
   clearTimeout(tmr3);
   tmr3=setTimeout(async()=>{if(!lref)return;try{await lref.set({ids:[...reading],em:Date.now()})}catch(e){}},500);
 }
-function toggleIng(id){reading.has(id)?reading.delete(id):reading.add(id);saveIng();render()}
+function toggleIng(id){reading.has(id)?reading.delete(id):reading.add(id);
+  {const x=P.datas[id]??={};if(reading.has(id)){if(!x.ini)x.ini=hoje();delete P.quero[id]}else if(!read.has(id))delete x.ini;saveP()}
+  saveIng();render()}
 $('#nowc').addEventListener('click',e=>{const s=e.target.closest('.sp');if(s)open(s.dataset.id)});
 let tmr2=null;
 function toggleSig(id){
@@ -391,8 +466,233 @@ $('#addB').onclick=()=>editForm(null);
 $('#cfgB').onclick=cfgForm;
 $('#frm').addEventListener('click',e=>{if(e.target.id==='frm')e.target.close()});
 
+/* ---------- dados pessoais: guardar e sincronizar (pessoal.json) ---------- */
+let ptm=null;
+function saveP(){P.em=Date.now();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}clearTimeout(ptm);ptm=setTimeout(pushP,2500)}
+async function ghGetFile(path){
+  const r=await api(`contents/${path}?ref=${encodeURIComponent(cfg.branch||'main')}`);
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('GitHub respondeu '+r.status+'.');
+  const j=await r.json();
+  return{text:j.content?b64d(j.content):b64d((await(await api('git/blobs/'+j.sha)).json()).content),sha:j.sha};
+}
+async function pushP(){
+  if(!cfg.token||!cfg.owner||!cfg.repo)return;
+  for(let t=0;t<3;t++){
+    try{
+      const cur=await ghGetFile('pessoal.json');
+      const body={message:'Atualiza dados pessoais',content:b64e(JSON.stringify(P)),branch:cfg.branch||'main'};
+      if(cur)body.sha=cur.sha;
+      const r=await api('contents/pessoal.json',{method:'PUT',body:JSON.stringify(body)});
+      if(r.ok){$('#save').textContent='Dados pessoais sincronizados com o GitHub.';return}
+      if(r.status!==409&&r.status!==422)break;
+    }catch(e){break}
+  }
+  $('#save').textContent='Não consegui sincronizar os dados pessoais agora; ficaram guardados neste aparelho.';
+}
+async function pullP(){
+  try{
+    const cur=await ghGetFile('pessoal.json');
+    if(!cur){if(P.em)saveP();return}
+    const R=JSON.parse(cur.text);
+    if((R.em||0)>(P.em||0)){P=Object.assign(emptyP(),R);try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}initUI();render()}
+    else if((P.em||0)>(R.em||0))saveP();
+  }catch(e){}
+}
+
+/* ---------- ficha: datas, nota, anotações, empréstimo, capa ---------- */
+const diasTxt=id=>{
+  const x=P.datas[id]||{};
+  if(x.ini&&x.fim){const n=ndias(x.ini,x.fim);return n<0?'Confira as datas: o término vem antes do início.':n===0?'Lido em um único dia.':`A leitura levou ${n} ${n===1?'dia':'dias'}.`}
+  if(x.ini&&reading.has(id)){const n=ndias(x.ini,hoje());return n>0?`Lendo há ${n} ${n===1?'dia':'dias'}.`:'Começou hoje.'}
+  return '';
+};
+function fichaExtra(id){
+  const x=P.datas[id]||{},nota=P.notas[id]||0,em=P.emp[id];
+  let emp='';
+  if(em){const n=ndias(em.data,hoje());emp=`<p class="warn">🤝 Emprestado a <b>${esc(em.nome)}</b> em ${brd(em.data)} · há ${n} ${n===1?'dia':'dias'}${n>30?'<br>⚠ Já passou de 30 dias. Hora de pedir de volta.':''}</p>`}
+  return `<div class="xt"><div class="cv" id="cv"><div class="ph" role="img" aria-label="Sem capa"></div></div>
+  <div class="two"><label>Início da leitura<input type="date" id="di" value="${esc(x.ini||'')}"></label><label>Término da leitura<input type="date" id="df" value="${esc(x.fim||'')}"></label></div>
+  <p class="dias" id="dd" aria-live="polite">${diasTxt(id)}</p>
+  <div class="lb">Sua nota<div class="stars" role="group" aria-label="Nota de 1 a 5 estrelas">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=nota?'on':''}" aria-pressed="${n<=nota}" aria-label="${n} ${n>1?'estrelas':'estrela'}">★</button>`).join('')}</div></div>
+  <label>Anotações<textarea id="an">${esc(P.anot[id]||'')}</textarea></label>${emp}</div>`;
+}
+function fichaWire(b){
+  const id=b.id;
+  const setD=(k,v)=>{const x=P.datas[id]??={};v?x[k]=v:delete x[k];saveP();$('#dd').textContent=diasTxt(id);render()};
+  $('#di').onchange=e=>setD('ini',e.target.value);
+  $('#df').onchange=e=>setD('fim',e.target.value);
+  document.querySelectorAll('.stars button').forEach(s=>s.onclick=()=>{
+    const n=+s.dataset.n,nv=P.notas[id]===n?0:n;nv?P.notas[id]=nv:delete P.notas[id];saveP();
+    document.querySelectorAll('.stars button').forEach(t=>{const on=+t.dataset.n<=nv;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
+  });
+  $('#an').oninput=e=>{const v=e.target.value;v.trim()?P.anot[id]=v:delete P.anot[id];saveP()};
+  loadCover(b);
+}
+const CVK='estante-capas';let capas={};try{capas=JSON.parse(localStorage.getItem(CVK)||'{}')}catch(e){}
+async function loadCover(b){
+  const box=$('#cv');if(!box||!b.titulo)return;
+  const key=b.id+'|'+b.titulo+'|'+(b.autor||'');
+  const show=u=>{if(!u||$('#cv')!==box)return;const im=new Image();im.alt='Capa de '+b.titulo;im.onload=()=>{if($('#cv')===box)box.replaceChildren(im)};im.src=u};
+  if(key in capas){show(capas[key]);return}
+  try{
+    const a=autores(b)[0];
+    const r=await fetch('https://openlibrary.org/search.json?limit=1&fields=cover_i&title='+encodeURIComponent(b.titulo)+(b.autor?'&author='+encodeURIComponent(a):''));
+    if(!r.ok)return;
+    const d=await r.json(),ci=d.docs&&d.docs[0]&&d.docs[0].cover_i;
+    const u=ci?`https://covers.openlibrary.org/b/id/${ci}-M.jpg`:'';
+    capas[key]=u;try{localStorage.setItem(CVK,JSON.stringify(capas))}catch(e){}
+    show(u);
+  }catch(e){}
+}
+function loanForm(id){
+  const b=books.find(x=>x.id===id),f=$('#frm');
+  f.innerHTML=`<form class="f" id="lf"><h2>Emprestar livro</h2><p style="margin:0;color:var(--soft)">${esc(b.titulo||'Lombada não identificada')}</p>
+  <label>Para quem?<input name="nome" required autocomplete="off"></label>
+  <label>Data do empréstimo<input type="date" name="data" required value="${hoje()}"></label></form>
+  <div class="act"><button class="lido" id="ls">Salvar</button><button id="lx">Cancelar</button></div>`;
+  $('#lx').onclick=()=>{f.close();open(id)};
+  $('#ls').onclick=()=>{const fm=$('#lf');if(!fm.reportValidity())return;P.emp[id]={nome:fm.elements.nome.value.trim(),data:fm.elements.data.value};saveP();render();f.close();open(id)};
+  if(!f.open)f.showModal();
+}
+
+/* ---------- meta, prateleiras novas ---------- */
+function shelfOf(s,c,n,list,extra){
+  $('#'+s).hidden=!list.length;
+  if(list.length){$('#'+n).textContent=list.length+extra;$('#'+c).innerHTML=`<div class="shelf"><div class="row">${bookend}${list.map(spine).join('')}${plant}</div></div>`}
+}
+function extras(){
+  const Y=new Date().getFullYear(),n=books.filter(b=>read.has(b.id)&&((P.datas[b.id]||{}).fim||'').startsWith(Y+'-')).length,m=+P.metas[Y]||0;
+  const mb=$('#metaB');mb.textContent=m?`${n} de ${m} em ${Y}`:`Definir meta de leitura de ${Y}`;
+  mb.setAttribute('aria-label',m?`Meta de leitura: ${n} de ${m} livros em ${Y}. Toque para alterar.`:`Definir meta de leitura de ${Y}`);
+  const bar=$('#metaBar');bar.hidden=!m;
+  if(m){const p=Math.min(100,Math.round(n/m*100));$('#mb').style.width=p+'%';bar.setAttribute('aria-valuenow',p)}
+  shelfOf('want','wantc','nQ',books.filter(b=>P.quero[b.id]),'');
+  const em=books.filter(b=>P.emp[b.id]),late=em.filter(b=>ndias(P.emp[b.id].data,hoje())>30).length;
+  shelfOf('loan','loanc','nE',em,late?` · ⚠ ${late} há mais de 30 dias`:'');
+}
+function goalForm(){
+  const Y=new Date().getFullYear(),f=$('#frm');
+  f.innerHTML=`<form class="f" id="gf"><h2>Meta de leitura de ${Y}</h2>
+  <label>Quantos livros você quer ler em ${Y}?<input name="n" type="number" min="1" max="999" inputmode="numeric" required value="${esc(P.metas[Y]||'')}"></label></form>
+  <div class="act"><button class="lido" id="gs">Salvar</button><button id="gx">Cancelar</button>${P.metas[Y]?'<button class="del" id="gd">Remover meta</button>':''}</div>`;
+  $('#gx').onclick=()=>f.close();
+  $('#gs').onclick=()=>{const fm=$('#gf');if(!fm.reportValidity())return;P.metas[Y]=Math.max(1,Math.floor(+fm.elements.n.value));saveP();render();f.close()};
+  if(P.metas[Y])$('#gd').onclick=()=>{delete P.metas[Y];saveP();render();f.close()};
+  if(!f.open)f.showModal();
+}
+$('#metaB').onclick=goalForm;
+$('#wantc').addEventListener('click',e=>{const s=e.target.closest('.sp');if(s)open(s.dataset.id)});
+$('#loanc').addEventListener('click',e=>{const s=e.target.closest('.sp');if(s)open(s.dataset.id)});
+
+/* ---------- me sugira um livro ---------- */
+function sugForm(){
+  const f=$('#frm'),u=k=>[...new Set(books.map(b=>b[k]).filter(Boolean))].sort((a,b)=>norm(a).localeCompare(norm(b)));
+  const op=l=>'<option value="">Qualquer um</option>'+l.map(v=>`<option>${esc(v)}</option>`).join('');
+  f.innerHTML=`<form class="f" id="sf"><h2>Me sugira um livro</h2><p style="margin:0;color:var(--soft);font-size:14px">Sorteio entre os livros que ainda não foram lidos.</p>
+  <label>Gênero<select name="g">${op(u('genero'))}</select></label><label>País<select name="p">${op(u('pais'))}</select></label><p class="msg err" id="sm"></p></form>
+  <div class="act"><button class="lido" id="ss">Sortear</button><button id="sx">Cancelar</button></div>`;
+  $('#sx').onclick=()=>f.close();
+  $('#ss').onclick=()=>{
+    const fm=$('#sf'),g=fm.elements.g.value,p=fm.elements.p.value;
+    const l=books.filter(b=>!read.has(b.id)&&b.titulo&&(!g||b.genero===g)&&(!p||b.pais===p));
+    if(!l.length){$('#sm').textContent='Nenhum livro não lido com esse filtro.';return}
+    f.close();open(l[Math.floor(Math.random()*l.length)].id);
+  };
+  if(!f.open)f.showModal();
+}
+$('#sugB').onclick=sugForm;
+
+/* ---------- estatísticas e mapa ---------- */
+const ISO={'Brasil':'br','Estados Unidos':'us','Reino Unido':'gb','Irlanda do Norte':'gb','França':'fr','Alemanha':'de','Itália':'it','Áustria':'at','Portugal':'pt','Espanha':'es','Rússia':'ru','Canadá':'ca','Chile':'cl','Argentina':'ar','Peru':'pe','Noruega':'no','Japão':'jp','Grécia':'gr','Angola':'ao','Bélgica':'be','Polônia':'pl','Israel':'il','República Tcheca':'cz','Tchecoslováquia':'cz','Coreia do Sul':'kr','Irlanda':'ie','Índia':'in','Austrália':'au','México':'mx','Suécia':'se','Colômbia':'co','Moçambique':'mz','Hungria':'hu','Dinamarca':'dk','Nigéria':'ng','Turquia':'tr','Suíça':'ch','China':'cn','Ruanda':'rw','Belarus':'by','Bulgária':'bg','Argélia':'dz','Uruguai':'uy','Romênia':'ro','Paquistão':'pk','África do Sul':'za','Egito':'eg','Holanda':'nl','Países Baixos':'nl','Malta':'mt','Martinica':'mq','Líbano':'lb','Bolívia':'bo','Cuba':'cu','Jamaica':'jm','Tanzânia':'tz','Gana':'gh','Quênia':'ke','República do Congo':'cg','Zâmbia':'zm','Cabo Verde':'cv','Mesopotâmia':'iq','Camarões':'cm','Irã':'ir','Venezuela':'ve'};
+const NOME={},PN={};for(const[n,i]of Object.entries(ISO)){NOME[i]??=n;(PN[i]??=[]).push(n)}
+function statsHtml(){
+  const Y=new Date().getFullYear(),L=books.filter(b=>read.has(b.id)),tot=books.length;
+  const cnt=a=>{const m={};for(const k of a)m[k]=(m[k]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1]||norm(x[0]).localeCompare(norm(y[0])))};
+  const bars=(l,lim)=>{l=l.slice(0,lim);const mx=Math.max(1,...l.map(x=>x[1]));return l.map(([k,n])=>`<div class="br"><span title="${esc(k)}">${esc(k)}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('')};
+  const gen=cnt(books.map(b=>b.genero||'Não identificado')),pa=cnt(books.map(b=>b.pais||'Não identificado'));
+  const au=cnt(books.flatMap(b=>autores(b)).filter(a=>a!=='Não identificado'&&a!=='Vários autores'));
+  const mes=Array(12).fill(0);for(const b of L){const f=(P.datas[b.id]||{}).fim;if(f&&f.startsWith(Y+'-'))mes[+f.slice(5,7)-1]++}
+  const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const pg=L.reduce((s,b)=>s+(+b.paginas||0),0),comPg=L.filter(b=>+b.paginas).length;
+  const pan=(t,body)=>`<div class="shelf lab"><div class="tag">${t}</div><div class="sb">${body}</div></div>`;
+  if(!tot)return pan('Estatísticas','<p class="none">Ainda não há livros para contar.</p>');
+  return pan('Resumo',`<div class="big"><div><b>${tot}</b><small>livros</small></div><div><b>${Math.round(L.length/tot*100)}%</b><small>já lidos (${L.length})</small></div><div><b>${pg.toLocaleString('pt-BR')}</b><small>páginas lidas</small></div></div>${comPg<L.length?`<p class="mini">As páginas contam só os ${comPg} livros lidos que têm esse dado preenchido.</p>`:''}`)
+   +pan(`Lidos por mês em ${Y}`,bars(MN.map((m,i)=>[m,mes[i]]),12)+(mes.some(Boolean)?'':'<p class="mini">Os livros marcados como lidos a partir de agora aparecem aqui.</p>'))
+   +pan('Livros por gênero',bars(gen,12))+pan('Livros por país',bars(pa,12))+pan('Autoria com mais livros',bars(au,10))
+   +pan('Mapa dos países','<div class="mapa" id="mapa">Carregando o mapa…</div><p class="mini">Toque num país colorido para ver os livros dele na estante.</p>');
+}
+let mapTxt=null;
+async function mapa(){
+  const box=$('#mapa');if(!box)return;
+  try{
+    if(!mapTxt){const r=await fetch('https://cdn.jsdelivr.net/npm/@svg-maps/world@1.0.1/world.svg');if(!r.ok)throw 0;mapTxt=await r.text()}
+    const doc=new DOMParser().parseFromString(mapTxt,'image/svg+xml');
+    const by={};for(const b of books){const i=ISO[b.pais];if(i)by[i]=(by[i]||0)+1}
+    const mx=Math.max(1,...Object.values(by));
+    const ps=[...doc.querySelectorAll('path[id]')].map(p=>{
+      const i=p.getAttribute('id'),n=by[i]||0,d=esc(p.getAttribute('d'));
+      if(!n)return`<path d="${d}" style="fill:var(--line)"/>`;
+      const pc=Math.round(30+70*Math.log(1+n)/Math.log(1+mx)),nm=NOME[i]||p.getAttribute('name');
+      return`<path class="has" d="${d}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(nm)}: ${n} ${n===1?'livro':'livros'}" style="fill:color-mix(in srgb,var(--acc) ${pc}%,var(--card))"><title>${esc(nm)}: ${n}</title></path>`;
+    }).join('');
+    if($('#mapa')===box)box.innerHTML=`<svg viewBox="${esc(doc.documentElement.getAttribute('viewBox')||'0 0 1010 666')}" role="group" aria-label="Mapa-múndi com os países dos livros">${ps}</svg>`;
+  }catch(e){if($('#mapa')===box)box.textContent='Não consegui carregar o mapa agora. Confira a conexão e volte a esta aba.'}
+}
+function pickCountry(el){
+  const i=el&&el.dataset.i;if(!i)return;
+  paisF=PN[i];view='tudo';document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='tudo'));
+  render();$('#pf').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#case').addEventListener('click',e=>pickCountry(e.target.closest('path.has')));
+$('#case').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const p=e.target.closest&&e.target.closest('path.has');if(p){e.preventDefault();pickCountry(p)}}});
+
+/* ---------- CSV, backup, abajur, ordem ---------- */
+function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function exportCsv(){
+  const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const H=['id','titulo','autor','pais','editora','ano','paginas','genero','obs','autografado','lido','lendo','quero_ler','nota','inicio_leitura','fim_leitura'];
+  const rows=books.map(b=>{const x=P.datas[b.id]||{};return[b.id,b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero,b.obs,isSig(b)?'sim':'',read.has(b.id)?'sim':'',reading.has(b.id)?'sim':'',P.quero[b.id]?'sim':'',P.notas[b.id],x.ini,x.fim].map(q).join(';')});
+  dl('estante-do-douglas.csv',new Blob(['﻿'+[H.join(';'),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}));
+}
+function exportBackup(){
+  const o={app:'estante-do-douglas',versao:1,pessoal:P,lidos:[...read],lendo:[...reading],autografados:[...signed]};
+  dl('estante-backup-'+hoje()+'.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+}
+function importBackup(file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const o=JSON.parse(fr.result),p=o&&typeof o.pessoal==='object'&&o.pessoal?o.pessoal:null;
+      if(!p||o.app!=='estante-do-douglas')throw new Error('x');
+      if(!confirm('Substituir os dados pessoais deste aparelho pelos do backup?'))return;
+      P=Object.assign(emptyP(),p);
+      const ids=a=>Array.isArray(a)?a.map(String):null;
+      if(ids(o.lidos)){read=new Set(ids(o.lidos));try{localStorage.setItem('estante-lidos',JSON.stringify([...read]))}catch(e){}}
+      if(ids(o.lendo)){reading=new Set(ids(o.lendo));saveIng()}
+      if(ids(o.autografados)){signed=new Set(ids(o.autografados));try{localStorage.setItem('estante-autografos',JSON.stringify([...signed]))}catch(e){}}
+      saveP();initUI();render();$('#save').textContent='Backup importado.';
+    }catch(e){alert('Esse arquivo não parece um backup da Estante do Douglas.')}
+  };
+  fr.readAsText(file);
+}
+function abajur(on){
+  document.documentElement.classList.toggle('abajur',on);
+  if(on)document.documentElement.dataset.theme='dark';else document.documentElement.removeAttribute('data-theme');
+  $('#abjB').setAttribute('aria-pressed',on);
+}
+function initUI(){$('#ord').value=P.prefs.ordem||'autor';abajur(!!P.prefs.abajur)}
+$('#csvB').onclick=exportCsv;
+$('#bkpB').onclick=exportBackup;
+$('#impB').onclick=()=>$('#impF').click();
+$('#impF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
+$('#abjB').onclick=()=>{P.prefs.abajur=!P.prefs.abajur;abajur(P.prefs.abajur);saveP()};
+$('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render()};
+initUI();
+
 render();
 fetch('livros.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{if(Array.isArray(d)){books=d;render()}}).catch(()=>{});
+if(cfg.token&&cfg.owner&&cfg.repo)pullP();
 if(cfg.token&&cfg.owner&&cfg.repo)ghRead().then(({list})=>{if(Array.isArray(list)){books=list;render()}}).catch(()=>{});
 
 (async()=>{
