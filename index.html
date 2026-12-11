@@ -692,6 +692,16 @@ initUI();
 
 render();
 fetch('livros.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{if(Array.isArray(d)){books=d;render()}}).catch(()=>{});
+/* marcações já feitas (lidos, lendo, autografados): entram uma vez em cada aparelho, depois valem as suas */
+fetch('marcacoes.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
+  let v=0;try{v=+localStorage.getItem('estante-marcacoes')||0}catch(e){}
+  if(!m||!(m.versao>v))return;
+  for(const i of m.lidos||[]){read.add(String(i));reading.delete(String(i))}
+  for(const i of m.lendo||[])if(!read.has(String(i)))reading.add(String(i));
+  for(const i of m.autografados||[])signed.add(String(i));
+  try{localStorage.setItem('estante-lidos',JSON.stringify([...read]));localStorage.setItem('estante-autografos',JSON.stringify([...signed]));localStorage.setItem('estante-marcacoes',String(m.versao))}catch(e){}
+  saveIng();render();
+}).catch(()=>{});
 if(cfg.token&&cfg.owner&&cfg.repo)pullP();
 if(cfg.token&&cfg.owner&&cfg.repo)ghRead().then(({list})=>{if(Array.isArray(list)){books=list;render()}}).catch(()=>{});
 
