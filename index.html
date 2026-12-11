@@ -233,6 +233,7 @@ dialog.wide{width:min(560px,94vw)}
   <details class="mais"><summary>⋯ Mais opções</summary>
     <div class="tools"><label class="srt">Ordenar por <select id="ord"><option value="autor">Autoria</option><option value="titulo">Título</option><option value="ano">Ano</option><option value="cor">Cor</option></select></label><button id="csvB">⬇ Lista em CSV</button></div>
     <div class="tools"><button id="bkpB">💾 Exportar backup (.json)</button><button id="impB">📂 Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
+    <div class="tools"><label class="srt" id="fcmL">Cômodo <select id="fcm"><option value="">Todos</option></select></label><label class="srt">Estado do exemplar <select id="fest"><option value="">Todos</option><option value="novo">Novo</option><option value="bom">Bom</option><option value="gasto">Gasto</option><option value="restauro">Precisa de restauro</option></select></label></div>
     <div class="tools"><button id="cmpB">🔎 Completar dados faltantes</button><button id="dupB">👯 Livros duplicados</button></div>
     <div class="tools"><button id="cfgB">⚙ Conexão com o GitHub</button></div>
   </details>
@@ -252,6 +253,7 @@ dialog.wide{width:min(560px,94vw)}
     <button class="tab" role="tab" data-v="tl" aria-selected="false">🗓 Leituras</button>
     <button class="tab" role="tab" data-v="ret" aria-selected="false">🎉 Retrospectiva</button>
     <button class="tab" role="tab" data-v="conq" aria-selected="false">🏅 Conquistas</button>
+    <button class="tab" role="tab" data-v="desejos" aria-selected="false">🛒 Desejos</button>
   </div>
   <p class="intro" id="pf" hidden></p>
   <div class="case" id="case"></div>
@@ -316,8 +318,10 @@ function render(){
   $('#now').hidden=!now.length;
   if(now.length){$('#nR').textContent=now.length;$('#nowc').innerHTML=`<div class="shelf"><div class="row">${bookend}${now.map(spine).join('')}${plant}</div></div>`}
   extras();
-  const pf=$('#pf');pf.hidden=!paisF;
-  if(paisF){pf.innerHTML=`Mostrando só os livros de <b>${esc(paisF[0])}</b> <button class="chip" id="pfx">Limpar filtro</button>`;$('#pfx').onclick=()=>{paisF=null;render()}}
+  fillFilters();
+  const pf=$('#pf'),fl=[paisF&&'de <b>'+esc(paisF[0])+'</b>',FL.comodo&&!visit()&&'no cômodo <b>'+esc(FL.comodo)+'</b>',FL.estado&&'em estado <b>'+esc(ESTADOS[FL.estado])+'</b>'].filter(Boolean);
+  pf.hidden=!fl.length;
+  if(fl.length){pf.innerHTML=`Mostrando só os livros ${fl.join(', ')} <button class="chip" id="pfx">Limpar filtro</button>`;$('#pfx').onclick=()=>{paisF=null;FL={comodo:'',estado:''};render()}}
   const c=$('#case');
   if(!books.length){
     const g=[34,28,44,30,38,26,48,32].map((w,i)=>`<div class="ghost" style="width:${w}px;height:${150+(i*37%5)*10}px"></div>`).join('');
@@ -370,7 +374,7 @@ function open(id){
   const row=(k,v)=>`<dt>${k}</dt><dd>${v!=null&&v!==''?esc(v):'<span style="color:var(--soft);font-weight:400">a confirmar</span>'}</dd>`;
   d.innerHTML=`<div class="fh" style="background:${esc(col)}"><h2>${esc(b.titulo||'Lombada não identificada')}</h2><p>${esc(b.autor||'Autoria a confirmar')}</p></div>
   ${b.obs?`<p class="warn" style="margin-top:16px">${esc(b.obs)}</p>`:''}
-  <dl>${row('País',b.pais)}${row('Editora',b.editora)}${row('Ano',b.ano)}${row('Páginas',b.paginas)}${row('Gênero',b.genero)}</dl>
+  <dl>${row('País',b.pais)}${row('Editora',b.editora)}${row('Ano',b.ano)}${row('Páginas',b.paginas)}${row('Gênero',b.genero)}${b.periodo?row('Período tratado',b.periodo):''}${cidadeOf(b)?row('Cidade',cidadeOf(b)):''}${b.estado&&ESTADOS[b.estado]?row('Estado do exemplar',ESTADOS[b.estado]):''}${!visit()&&localTxt(b)?row('Onde está',localTxt(b)):''}${!visit()&&b.valor!=null&&b.valor!==''?row('Valor pago',rs(+b.valor)):''}${!visit()&&b.compra?row('Comprado em',brd(b.compra)):''}${b.isbn?row('ISBN',b.isbn):''}</dl>
   ${fichaExtra(id)}<div class="xt" id="sec">${secHtml(id)}</div>
   <div class="act"><button class="lido${r?' on':''}" id="tg">${r?'✓ Já li · desmarcar':'Marcar como lido'}</button><button id="fc">Fechar</button><button class="ler${ing?' on':''}" id="tl">${ing?'📖 Lendo agora · tirar da lista':'📖 Estou lendo este'}</button><button class="q${P.quero[id]?' on':''}" id="tq">${P.quero[id]?'🔖 Quero ler · tirar da lista':'🔖 Quero ler'}</button><button class="emp${P.emp[id]?' on':''}" id="te">${P.emp[id]?'↩ Devolvido · tirar de emprestados':'🤝 Emprestar'}</button><button id="ed">✎ Editar</button><button class="sig${sg?' on':''}" id="ts"${b.autografado?' disabled title="Marcado no catálogo"':''}>${sg?'✍ Autografado · desmarcar':'✍ Marcar como autografado'}</button></div>`;
   fichaWire(b);
@@ -733,10 +737,10 @@ function statsHtml(){
   const pg=L.reduce((s,b)=>s+(+b.paginas||0),0),comPg=L.filter(b=>+b.paginas).length;
   const pan=(t,body)=>`<div class="shelf lab"><div class="tag">${t}</div><div class="sb">${body}</div></div>`;
   if(!tot)return pan('Estatísticas','<p class="none">Ainda não há livros para contar.</p>');
-  return pan('Resumo',`<div class="big"><div><b>${tot}</b><small>livros</small></div><div><b>${Math.round(L.length/tot*100)}%</b><small>já lidos (${L.length})</small></div><div><b>${pg.toLocaleString('pt-BR')}</b><small>páginas lidas</small></div></div>${comPg<L.length?`<p class="mini">As páginas contam só os ${comPg} livros lidos que têm esse dado preenchido.</p>`:''}`)
+  return pan('Resumo',`<div class="big"><div><b>${tot}</b><small>livros</small></div><div><b>${Math.round(L.length/tot*100)}%</b><small>já lidos (${L.length})</small></div><div><b>${pg.toLocaleString('pt-BR')}</b><small>páginas lidas</small></div>${visit()||!totalValor()?'':`<div><b>${rs(totalValor())}</b><small>investidos em livros</small></div>`}</div>${comPg<L.length?`<p class="mini">As páginas contam só os ${comPg} livros lidos que têm esse dado preenchido.</p>`:''}`)
    +pan(`Lidos por mês em ${Y}`,bars(MN.map((m,i)=>[m,mes[i]]),12)+(mes.some(Boolean)?'':'<p class="mini">Os livros marcados como lidos a partir de agora aparecem aqui.</p>'))
    +pan('Livros por gênero',bars(gen,12))+pan('Livros por país',bars(pa,12))+pan('Autoria com mais livros',bars(au,10))
-   +pan('Mapa dos países','<div class="mapa" id="mapa">Carregando o mapa…</div><p class="mini">Toque num país colorido para ver os livros dele na estante.</p>');
+   +(visit()?'':invest(pan))+estadosHtml(pan,bars,cnt)+pan('Mapa dos países','<div class="mapa" id="mapa">Carregando o mapa…</div><p class="mini">Toque num país colorido para ver os livros dele na estante.</p>');
 }
 let mapTxt=null;
 async function mapa(){
@@ -1152,12 +1156,67 @@ function desForm(id){
 }
 ACT.desnovo=()=>desForm(null);ACT.desedit=a=>desForm(a.dataset.i);
 
+
+/* ============ CASA E COLEÇÃO: filtros, valores, estado, lista de desejos ============ */
+const rs=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const totalValor=()=>books.reduce((s,b)=>s+(+b.valor||0),0);
+let flSig='';
+function fillFilters(){
+  const cm=[...new Set(books.map(b=>b.local&&typeof b.local==='object'?b.local.comodo:'').filter(Boolean))].sort((a,b)=>norm(a).localeCompare(norm(b)));
+  const sig=cm.join('|');
+  if(sig!==flSig){flSig=sig;$('#fcm').innerHTML='<option value="">Todos</option>'+cm.map(c=>`<option>${esc(c)}</option>`).join('')}
+  $('#fcm').value=FL.comodo;$('#fest').value=FL.estado;$('#fcmL').hidden=visit()||!cm.length;
+}
+$('#fcm').onchange=e=>{FL.comodo=e.target.value;render()};
+$('#fest').onchange=e=>{FL.estado=e.target.value;render()};
+function invest(pan){
+  const cv=books.filter(b=>b.valor!=null&&b.valor!==''&&+b.valor>=0);
+  if(!cv.length)return pan('Investimento','<p class="none">Ainda não há valores de compra. Preencha “Valor pago” em “Mais detalhes do exemplar”, ao editar um livro.</p>');
+  const tot=totalValor(),ano={};
+  for(const b of cv){const y=(b.compra||'').slice(0,4)||'Sem data';ano[y]=(ano[y]||0)+(+b.valor)}
+  const l=Object.entries(ano).sort((a,b)=>a[0]<b[0]?1:-1),mx=Math.max(...l.map(x=>x[1]));
+  return pan('Investimento',`<div class="big"><div><b>${rs(tot)}</b><small>total investido</small></div><div><b>${cv.length}</b><small>livros com valor</small></div><div><b>${rs(tot/cv.length)}</b><small>média por livro</small></div></div>`+l.map(([k,v])=>`<div class="br"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><b style="min-width:7ch">${rs(v)}</b></div>`).join(''));
+}
+function estadosHtml(pan,bars,cnt){
+  const l=cnt(books.filter(b=>b.estado&&ESTADOS[b.estado]).map(b=>ESTADOS[b.estado]));
+  return l.length?pan('Estado dos exemplares',bars(l,6)):'';
+}
+
+/* --- lista de desejos --- */
+const urlOk=u=>/^https?:\/\//i.test(u||'');
+PAGES.desejos={html:()=>{
+  const l=P.desejos||[];
+  return panel('Lista de desejos',`<p class="mini" style="text-align:left">Livros que ainda não tenho. Eles ficam fora da estante principal.</p>
+  ${l.map(w=>`<div class="dsf"><b>${esc(w.titulo)}</b>${w.autor?`<br>${esc(w.autor)}`:''}${w.preco!=null&&w.preco!==''?`<br>${rs(w.preco)}`:''}${urlOk(w.link)?`<br><a href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Ver à venda ↗</a>`:''}${w.obs?`<p class="mini" style="text-align:left">${esc(w.obs)}</p>`:''}<p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn fill" data-act="comprei" data-i="${esc(w.id)}">🛍 Comprei</button><button class="btn" data-act="wedit" data-i="${esc(w.id)}">Editar</button></p></div>`).join('')||'<p class="none">Sua lista está vazia.</p>'}
+  <p><button class="btn fill" data-act="wnovo">＋ Adicionar à lista</button></p>`)}};
+function wishForm(id){
+  const f=$('#frm'),w=(P.desejos||[]).find(x=>x.id===id)||{};
+  f.innerHTML=`<form class="f" id="wfm"><h2>${id?'Editar desejo':'Novo desejo'}</h2>
+  <label>Título<input name="titulo" required value="${esc(w.titulo||'')}"></label><label>Autoria<input name="autor" value="${esc(w.autor||'')}"></label>
+  <div class="two"><label>Preço (R$)<input name="preco" inputmode="decimal" value="${esc(w.preco??'')}"></label><label>Link<input name="link" type="url" placeholder="https://…" value="${esc(w.link||'')}"></label></div>
+  <label>Observações<textarea name="obs">${esc(w.obs||'')}</textarea></label><p class="msg err" id="wm"></p></form>
+  <div class="act"><button class="lido" id="wsv">Salvar</button><button id="wx">Cancelar</button>${id?'<button class="del" id="wdl">Remover da lista</button>':''}</div>`;
+  $('#wx').onclick=()=>f.close();
+  $('#wsv').onclick=()=>{const fm=$('#wfm');if(!fm.reportValidity())return;const g=n=>fm.elements[n].value.trim();
+    const pr=g('preco')?parseFloat(g('preco').replace(/[^\d,.]/g,'').replace(',','.')):null;
+    if(g('preco')&&!isFinite(pr)){$('#wm').textContent='O preço precisa ser um número, como 39,90.';return}
+    const o={id:id||'w'+Date.now(),titulo:g('titulo'),autor:g('autor'),preco:pr,link:g('link'),obs:g('obs')};
+    P.desejos=P.desejos||[];const i=P.desejos.findIndex(x=>x.id===o.id);i<0?P.desejos.push(o):P.desejos[i]=o;saveP();render();f.close()};
+  if(id)$('#wdl').onclick=()=>{if(!confirm('Remover da lista de desejos?'))return;P.desejos=P.desejos.filter(x=>x.id!==id);saveP();render();f.close()};
+  if(!f.open)f.showModal();
+}
+ACT.wnovo=()=>wishForm(null);ACT.wedit=a=>wishForm(a.dataset.i);
+ACT.comprei=a=>{
+  const w=(P.desejos||[]).find(x=>x.id===a.dataset.i);if(!w)return;
+  editForm(null,{titulo:w.titulo,autor:w.autor,valor:w.preco,compra:hoje(),obs:w.obs},()=>{P.desejos=P.desejos.filter(x=>x.id!==w.id);saveP();render()});
+};
+
 /* ---------- CSV, backup, abajur, ordem ---------- */
 function dl(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function exportCsv(){
   const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const H=['id','titulo','autor','pais','editora','ano','paginas','genero','obs','autografado','lido','lendo','quero_ler','nota','inicio_leitura','fim_leitura'];
-  const rows=books.map(b=>{const x=P.datas[b.id]||{};return[b.id,b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero,b.obs,isSig(b)?'sim':'',read.has(b.id)?'sim':'',reading.has(b.id)?'sim':'',P.quero[b.id]?'sim':'',P.notas[b.id],x.ini,x.fim].map(q).join(';')});
+  const H=['id','titulo','autor','pais','editora','ano','paginas','genero','obs','autografado','lido','lendo','quero_ler','nota','inicio_leitura','fim_leitura','local','estado','valor','data_compra','periodo','cidade','isbn','releituras'];
+  const rows=books.map(b=>{const x=P.datas[b.id]||{};return[b.id,b.titulo,b.autor,b.pais,b.editora,b.ano,b.paginas,b.genero,b.obs,isSig(b)?'sim':'',read.has(b.id)?'sim':'',reading.has(b.id)?'sim':'',P.quero[b.id]?'sim':'',P.notas[b.id],x.ini,x.fim,visit()?'':localTxt(b),b.estado,visit()?'':b.valor,visit()?'':b.compra,b.periodo,cidadeOf(b),b.isbn,((P.rel||{})[b.id]||[]).length||''].map(q).join(';')});
   dl('estante-do-douglas.csv',new Blob(['﻿'+[H.join(';'),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}));
 }
 function exportBackup(){
