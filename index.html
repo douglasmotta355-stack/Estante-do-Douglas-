@@ -381,7 +381,7 @@ const bookend=`<svg class="deco" width="30" height="70" viewBox="0 0 30 70" aria
 const autores=b=>{const a=String(b.autor||'').replace(/\s*\(orgs?\.\)\s*$/i,'').replace(/\s+e outros$/i,'').trim();if(!a)return['Não identificado'];if(/^vários autores$/i.test(a))return['Vários autores'];return a.split(/\s*,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean)};
 const SUF=/^(filho|junior|júnior|neto|sobrinho)$/i;
 const sname=n=>{if(n==='Não identificado'||n==='Vários autores')return'~'+n;const w=String(n).split(/\s+/);let i=w.length-1;if(i>0&&SUF.test(w[i]))i--;return norm(w.slice(i).join(' ')+' '+w.slice(0,i).join(' '))};
-let FL={comodo:'',estado:''};
+let FL={comodo:'',estado:''},rascunho=null;
 const ESTADOS={novo:'Novo',bom:'Bom',gasto:'Gasto',restauro:'Precisa de restauro'};
 const localTxt=b=>{const l=b.local;if(!l)return'';if(typeof l==='string')return l;return[l.comodo,l.estante&&'Estante '+l.estante,l.prateleira&&'Prateleira '+l.prateleira].filter(Boolean).join(' › ')};
 const cidadeOf=b=>b.cidade||(P.cidades||{})[b.id]||'';
@@ -549,7 +549,7 @@ async function ghRead(){
   return{list:JSON.parse(txt),sha:j.sha};
 }
 async function ghWrite(change,msg){
-  if(!cfg.owner||!cfg.repo||!cfg.token)throw new Error('Configure primeiro a conexão com o GitHub.');
+  if(!cfg.owner||!cfg.repo||!cfg.token)throw new Error('Este aparelho ainda não está conectado ao GitHub. Toque em “Conectar agora” no topo do formulário.');
   for(let t=0;t<3;t++){
     const{list,sha}=await ghRead();
     const out=change(list);
@@ -570,6 +570,7 @@ function editForm(id,pre,cb){
   const lc=b.local&&typeof b.local==='object'?b.local:{};
   const lv=k=>esc(lc[k]??'');
   f.innerHTML=`<form class="f" id="bf"><h2>${id?'Editar livro':'Adicionar livro'}</h2>
+  ${cfg.token?'':'<div class="warn" style="margin:0" id="nt"><b>Falta conectar este aparelho ao GitHub.</b> Sem isso o livro não pode ser salvo. Seus dados daqui não se perdem: depois de conectar, volto para este cadastro já preenchido.<br><button type="button" class="btn fill" id="ntb" style="margin-top:8px;min-height:44px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:700 14px Nunito,sans-serif;padding:0 18px;cursor:pointer">⚙ Conectar agora</button></div>'}
   <div class="isbn"><label>ISBN <small>${id?'(opcional)':'(digite, ou use a câmera para ler o código de barras)'}</small><input name="isbn" inputmode="numeric" autocomplete="off" placeholder="ex.: 9788535902778" value="${v('isbn')}"></label>
   ${id?'':'<div class="bt"><button type="button" id="isbnB">🔎 Buscar pelo ISBN</button><button type="button" id="camB">📷 Ler pela câmera</button></div><div id="cam" hidden><video id="camv" playsinline muted aria-label="Imagem da câmera para ler o código de barras"></video><button type="button" id="camx">Parar a câmera</button></div>'}</div>
   <label>Título<input name="titulo" required value="${v('titulo')}"></label>
@@ -590,6 +591,8 @@ function editForm(id,pre,cb){
   <p class="msg" id="fm"></p></form>
   <div class="act"><button class="lido" id="fs">Salvar</button><button id="fx">Cancelar</button>${id?'<button class="del" id="fd">Excluir este livro</button>':''}</div>`;
   $('#fx').onclick=()=>f.close();
+  const snap=()=>{const fm=$('#bf'),g=n=>fm.elements[n].value.trim(),o={};for(const k of['titulo','autor','pais','genero','editora','ano','paginas','obs','isbn','estado','compra','periodo','cidade'])if(g(k))o[k]=g(k);if(g('valor'))o.valor=g('valor');const l={};for(const k of['comodo','estante','prateleira'])if(g(k))l[k]=g(k);if(Object.keys(l).length)o.local=l;return o};
+  if($('#ntb'))$('#ntb').onclick=()=>{rascunho={id,vals:Object.assign({},id?{}:{},snap()),cb};cfgForm()};
   const msg=(t,e)=>{const m=$('#fm');m.textContent=t;m.classList.toggle('err',!!e)};
   const busy=on=>f.querySelectorAll('.act button').forEach(x=>x.disabled=on);
   const fm0=$('#bf');
@@ -644,7 +647,7 @@ function editForm(id,pre,cb){
     catch(e){msg(e.message,true);busy(false)}
   };
   if(!f.open)f.showModal();
-  if(!cfg.token)msg('Antes de salvar, configure a conexão com o GitHub (botão ⚙).',true);
+  if(!cfg.token)msg('Para salvar, toque em “Conectar agora” no topo do formulário.',true);
 }
 function cfgForm(){
   const f=$('#frm');
@@ -662,7 +665,7 @@ function cfgForm(){
     for(const k of['owner','repo','branch','token'])cfg[k]=fm.elements[k].value.trim();
     if(!cfg.branch)cfg.branch='main';saveCfg();
     const m=$('#cm');m.classList.remove('err');m.textContent='Testando…';
-    try{const{list}=await ghRead();m.textContent=`Conectado! ${list.length} livros no repositório.`;render()}
+    try{const{list}=await ghRead();m.textContent=`Conectado! ${list.length} livros no repositório.`;render();if(rascunho&&!rascunho.id){const r=rascunho;rascunho=null;m.textContent+=' Voltando ao cadastro…';setTimeout(()=>editForm(null,r.vals,r.cb),1000)}}
     catch(e){m.textContent=e.message;m.classList.add('err')}
   };
   if(!f.open)f.showModal();
