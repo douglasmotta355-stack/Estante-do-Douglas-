@@ -249,7 +249,10 @@ dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
 :root[data-shelf=metal] .shelf::after{background:linear-gradient(#cfd6db,#8d98a0 45%,#5d676f)}
 :root[data-shelf=metal] .case{background-image:repeating-linear-gradient(0deg,rgb(255 255 255/.06) 0 1px,transparent 1px 4px)}
 @media(max-width:700px){
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:2px;box-shadow:0 -8px 18px -12px rgb(0 0 0/.4);scrollbar-width:none}
+  .grupos{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;border-radius:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 18px -12px rgb(0 0 0/.4);justify-content:space-around;background:var(--card)}
+  .gp{flex:1;flex-direction:column;gap:0;padding:6px 4px;min-height:56px;font-size:12px;border-radius:12px;background:none}
+  .gp .gi{font-size:22px;line-height:1.2}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:12px -4vw 14px;padding:0 4vw;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:none;white-space:nowrap}
   .wrap{padding-bottom:100px}
@@ -261,6 +264,23 @@ dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
 .soemp #dlg .act{display:block}.soemp #dlg #fc{width:100%}
 .soemp .sub{font:italic 400 18px Fraunces,serif}
 .soemp .note{display:none}
+
+/* ---- abas em dois níveis: seções e subseções ---- */
+.grupos{display:flex;justify-content:center;gap:8px;margin:26px 0 8px}
+.gp{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--soft);font:700 15px Nunito,sans-serif;cursor:pointer}
+.gp[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 12px -6px rgb(30 70 60/.6)}
+.gp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs{margin:6px 0 18px}
+.tabs .tab[hidden]{display:none}
+.tab{font-size:14px}
+.soemp .grupos{display:none!important}
+@media(max-width:700px){
+  .grupos{margin:0;gap:0;justify-content:space-around;border-radius:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .gp{flex:1;flex-direction:column;gap:0;padding:6px 4px;min-height:56px;font-size:12px;border:0;border-radius:12px;background:none;color:var(--soft)}
+  .gp[aria-selected=true]{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);box-shadow:none}
+  .gp .gi{font-size:22px;line-height:1.2}
+  .tabs{margin:12px -4vw 14px;padding:0 4vw}
+}
 </style>
 </head>
 <body>
@@ -293,21 +313,27 @@ dialog#dlg.saca[open]{animation:saca .5s cubic-bezier(.2,.9,.3,1)}
   <section class="now" id="now" hidden><h3>📖 Lendo agora<small id="nR"></small></h3><div class="case" id="nowc"></div></section>
   <section class="now" id="want" hidden><h3>🔖 Quero ler<small id="nQ"></small></h3><div class="case" id="wantc"></div></section>
   <section class="now" id="loan" hidden><h3>🤝 Emprestados<small id="nE"></small></h3><div class="case" id="loanc"></div></section>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-v="tudo" aria-selected="true">Estante</button>
-    <button class="tab" role="tab" data-v="autor" aria-selected="false">Autoria</button>
-    <button class="tab" role="tab" data-v="pais" aria-selected="false">País</button>
-    <button class="tab" role="tab" data-v="editora" aria-selected="false">Editora</button>
-    <button class="tab" role="tab" data-v="genero" aria-selected="false">Gênero</button>
-    <button class="tab" role="tab" data-v="sig" aria-selected="false">✍ Autografados<span class="n" id="nS"></span></button>
-    <button class="tab" role="tab" data-v="stats" aria-selected="false">📊 Estatísticas</button>
-    <button class="tab" role="tab" data-v="cit" aria-selected="false">❝ Citações</button>
-    <button class="tab" role="tab" data-v="tl" aria-selected="false">🗓 Leituras</button>
-    <button class="tab" role="tab" data-v="ret" aria-selected="false">🎉 Retrospectiva</button>
-    <button class="tab" role="tab" data-v="conq" aria-selected="false">🏅 Conquistas</button>
-    <button class="tab" role="tab" data-v="hist" aria-selected="false">🕰 Histórica</button>
-    <button class="tab" role="tab" data-v="bahia" aria-selected="false">🗺 Bahia</button>
-    <button class="tab" role="tab" data-v="desejos" aria-selected="false">🛒 Desejos</button>
+  <nav class="grupos" role="tablist" aria-label="Seções do site">
+    <button class="gp" role="tab" data-g="est" aria-selected="true"><span class="gi" aria-hidden="true">📚</span><span>Estante</span></button>
+    <button class="gp" role="tab" data-g="lei" aria-selected="false"><span class="gi" aria-hidden="true">📖</span><span>Leitura</span></button>
+    <button class="gp" role="tab" data-g="col" aria-selected="false"><span class="gi" aria-hidden="true">🗂</span><span>Coleção</span></button>
+    <button class="gp" role="tab" data-g="exp" aria-selected="false"><span class="gi" aria-hidden="true">🧭</span><span>Explorar</span></button>
+  </nav>
+  <div class="tabs" role="tablist" aria-label="Subseções">
+    <button class="tab" role="tab" data-g="est" data-v="tudo" aria-selected="true">Tudo</button>
+    <button class="tab" role="tab" data-g="est" data-v="autor" aria-selected="false">Autoria</button>
+    <button class="tab" role="tab" data-g="est" data-v="pais" aria-selected="false">País</button>
+    <button class="tab" role="tab" data-g="est" data-v="editora" aria-selected="false">Editora</button>
+    <button class="tab" role="tab" data-g="est" data-v="genero" aria-selected="false">Gênero</button>
+    <button class="tab" role="tab" data-g="est" data-v="sig" aria-selected="false">✍ Autografados<span class="n" id="nS"></span></button>
+    <button class="tab" role="tab" data-g="lei" data-v="tl" aria-selected="false" hidden>Linha do tempo</button>
+    <button class="tab" role="tab" data-g="lei" data-v="cit" aria-selected="false" hidden>Citações</button>
+    <button class="tab" role="tab" data-g="lei" data-v="ret" aria-selected="false" hidden>Retrospectiva</button>
+    <button class="tab" role="tab" data-g="lei" data-v="conq" aria-selected="false" hidden>Conquistas</button>
+    <button class="tab" role="tab" data-g="col" data-v="stats" aria-selected="false" hidden>Estatísticas</button>
+    <button class="tab" role="tab" data-g="col" data-v="desejos" aria-selected="false" hidden>Lista de desejos</button>
+    <button class="tab" role="tab" data-g="exp" data-v="hist" aria-selected="false" hidden>Linha histórica</button>
+    <button class="tab" role="tab" data-g="exp" data-v="bahia" aria-selected="false" hidden>Mapa da Bahia</button>
   </div>
   <p class="intro" id="pf" hidden></p>
   <div class="case" id="case"></div>
@@ -490,7 +516,18 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()})
 $('#q').addEventListener('input',render);
 $('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();if(b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'});if(matchMedia('(max-width:700px)').matches)scrollTo({top:Math.max(0,$('#case').getBoundingClientRect().top+scrollY-70),behavior:'smooth'})});
+const GRUPO={};document.querySelectorAll('.tab').forEach(t=>GRUPO[t.dataset.v]=t.dataset.g);
+const lastIn={};
+function setView(v,rolar){
+  view=v;const g=GRUPO[v]||'est';lastIn[g]=v;
+  document.querySelectorAll('.tab').forEach(x=>{x.hidden=x.dataset.g!==g;x.setAttribute('aria-selected',x.dataset.v===v)});
+  document.querySelectorAll('.gp').forEach(x=>x.setAttribute('aria-selected',x.dataset.g===g));
+  render();
+  const t=document.querySelector('.tab[aria-selected=true]');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});
+  if(rolar&&matchMedia('(max-width:700px)').matches)scrollTo({top:Math.max(0,$('.tabs').getBoundingClientRect().top+scrollY-12),behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.v,true));
+document.querySelectorAll('.gp').forEach(b=>b.onclick=()=>{const g=b.dataset.g;setView(lastIn[g]||document.querySelector('.tab[data-g='+g+']').dataset.v,true)});
 const ro=new ResizeObserver(()=>{if(view==='tudo'||view==='sig')render()});ro.observe($('#case'));
 
 /* ---------- GitHub ---------- */
@@ -822,8 +859,7 @@ async function mapa(){
 }
 function pickCountry(el){
   const i=el&&el.dataset.i;if(!i)return;
-  paisF=PN[i];view='tudo';document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='tudo'));
-  render();$('#pf').scrollIntoView({behavior:'smooth',block:'center'});
+  paisF=PN[i];setView('tudo');$('#pf').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('#case').addEventListener('click',e=>pickCountry(e.target.closest('path.has')));
 $('#case').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const p=e.target.closest&&e.target.closest('path.has');if(p){e.preventDefault();pickCountry(p)}}});
@@ -1610,7 +1646,7 @@ $('#bkpB').onclick=exportBackup;
 $('#impB').onclick=()=>$('#impF').click();
 $('#impF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
 $('#abjB').onclick=()=>{P.prefs.abajur=!P.prefs.abajur;abajur(P.prefs.abajur);saveP()};
-$('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render();if(e.target.value==='manual'){view='tudo';document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='tudo'));render();$('#save').textContent='Minha ordem: arraste as lombadas na aba Estante (no celular, segure um instante antes de arrastar). Com o teclado, use Alt + setas.'}};
+$('#ord').onchange=e=>{P.prefs.ordem=e.target.value;saveP();render();if(e.target.value==='manual'){setView('tudo');$('#save').textContent='Minha ordem: arraste as lombadas na aba Estante (no celular, segure um instante antes de arrastar). Com o teclado, use Alt + setas.'}};
 initUI();
 
 rodaLinha();render();
